@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fannie Mae Form 1005 — VOE Builder (v3)</title>
+<style>
+  :root {
+    --ui-navy: #0b2343;
+    --ui-blue: #0077bc;
+    --ui-orange: #e87613;
+    --surface-bg: #e5e9ef;
+    --panel-bg: #ffffff;
+    --border-subtle: #dbe2ea;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --scan-blur: 0.45px;
+    --underlay-opacity: 0.35;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--surface-bg);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Drag Overlay */
+  .drop-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 35, 67, 0.88);
+    color: #ffffff;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    backdrop-filter: blur(4px);
+    border: 4px dashed var(--ui-orange);
+    margin: 12px;
+    border-radius: 14px;
+    pointer-events: none;
+  }
+  .drop-overlay.active { display: flex; }
+
+  /* Sidebar Editor */
+  .editor-panel {
+    width: 465px;
+    background: var(--panel-bg);
+    border-right: 1px solid var(--border-subtle);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    z-index: 10;
+  }
+
+  .editor-sticky-top {
+    padding: 13px 18px 10px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+
+  .editor-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ui-navy);
+  }
+
+  .engine-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef6ff;
+    color: var(--ui-blue);
+    border: 1px solid #bfdbfe;
+  }
+
+  .toolbar-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 0.75fr 0.9fr 0.9fr 0.95fr;
+    gap: 5px;
+  }
+
+  .toolbar-sub {
+    display: grid;
+    grid-template-columns: 1.15fr 0.9fr 0.9fr 0.9fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .archive-bar {
+    margin-top: 7px;
+    padding: 7px 8px;
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 6px;
+  }
+  .archive-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ui-navy);
+    text-transform: uppercase;
+  }
+  .archive-controls {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 5px;
+    align-items: center;
+  }
+  .archive-controls select {
+    width: 100%;
+    padding: 5px 6px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+
+  .print-hint {
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    padding: 7px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: background-color 0.14s ease;
+  }
+
+  .btn-primary { background: var(--ui-navy); color: #ffffff; }
+  .btn-primary:hover { background: #061529; }
+  .btn-accent { background: var(--ui-orange); color: #ffffff; }
+  .btn-accent:hover { background: #cf4e1b; }
+  .btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-remove { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 2px 6px; font-size: 10.5px; border-radius: 3px; }
+
+  .editor-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 18px 24px;
+  }
+
+  .smart-drop-box {
+    border: 1.5px dashed #93c5fd;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .smart-drop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .smart-drop-title { font-size: 11.5px; font-weight: 700; color: var(--ui-navy); }
+  .smart-drop-box textarea {
+    width: 100%;
+    height: 52px;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    resize: vertical;
+  }
+  .status-toast {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #047857;
+    display: none;
+  }
+
+  details {
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    overflow: hidden;
+  }
+  summary {
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: var(--ui-navy);
+    user-select: none;
+  }
+  summary:hover { background: #f1f5f9; }
+  .section-body {
+    padding: 12px;
+    border-top: 1px solid var(--border-subtle);
+    background: #ffffff;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .form-group { margin-bottom: 6px; }
+  .form-group.full { grid-column: span 2; }
+  label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--text-main);
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+  textarea.form-ta {
+    min-height: 56px;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .check-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 11.5px;
+    text-transform: none;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+  .check-row input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 680px;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+  }
+  .modal-head {
+    background: var(--ui-navy);
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body { padding: 16px 18px; overflow-y: auto; font-size: 12.5px; }
+  .modal-body textarea {
+    width: 100%;
+    height: 280px;
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Preview Workspace */
+  .preview-workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .preview-toolbar {
+    min-height: 44px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 6px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .zoom-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .preview-area {
+    flex: 1;
+    padding: 24px;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* =====================================================================
+     FANNIE MAE FORM 1005 (JULY 96) — ICE MORTGAGE TECHNOLOGY EXACT LAYOUT
+     ===================================================================== */
+  .voe-sheet {
+    position: relative;
+    width: 8.5in;
+    min-height: 11in;
+    background: #ffffff;
+    padding: 0.36in 0.42in 0.28in;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+    color: #111111;
+    font-family: Arial, Helvetica, sans-serif;
+    transform-origin: top center;
+    transition: transform 0.12s ease;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .voe-sheet * {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .ref-underlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    z-index: 20;
+    opacity: var(--underlay-opacity);
+    mix-blend-mode: multiply;
+    display: none;
+  }
+  .ref-underlay.active { display: block; }
+
+  .voe-sheet.scan-blur {
+    filter: blur(var(--scan-blur)) contrast(0.96) brightness(0.992);
+  }
+
+  /* Top Title & Notices */
+  .f1005-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 2.5pt;
+    border-bottom: 0.6pt solid #444;
+    margin-bottom: 3pt;
+  }
+  .f1005-title {
+    font-size: 13.5pt;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+    color: #111;
+  }
+  .f1005-loan-no {
+    font-size: 8.5pt;
+    font-weight: 400;
+    color: #111;
+  }
+  .f1005-notice {
+    font-size: 6pt;
+    line-height: 1.24;
+    margin-bottom: 4pt;
+    color: #111;
+  }
+  .f1005-instructions {
+    display: table;
+    width: 100%;
+    font-size: 6.8pt;
+    line-height: 1.26;
+    margin-bottom: 4pt;
+    color: #111;
+  }
+  .f1005-inst-lbl {
+    display: table-cell;
+    width: 62pt;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .f1005-inst-body {
+    display: table-cell;
+    vertical-align: top;
+  }
+
+  /* Open-Edge Section Bars (Thick Top, Thin Bottom, White BG) */
+  .f1005-part-bar {
+    background: #ffffff;
+    color: #111111;
+    font-size: 8.2pt;
+    font-weight: 700;
+    padding: 2.5pt 0 2pt;
+    text-align: left;
+    border-top: 1.5pt solid #111;
+    border-bottom: 0.75pt solid #111;
+  }
+  .f1005-part-bar.part4 {
+    font-size: 6.9pt;
+    font-weight: 400;
+    line-height: 1.24;
+    padding: 3pt 0 2.5pt;
+  }
+  .f1005-part-bar.part4 strong {
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  /* Open-Edge Main Tables (No Outer Left/Right Borders) */
+  table.f1005-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.f1005-tbl td, table.f1005-tbl th {
+    border-top: 0.5pt solid #777;
+    border-bottom: 0.5pt solid #777;
+    border-left: 0.5pt solid #777;
+    border-right: 0.5pt solid #777;
+    vertical-align: top;
+    padding: 2pt 4pt;
+    font-size: 7pt;
+    line-height: 1.2;
+    color: #111;
+  }
+  table.f1005-tbl tr:first-child td { border-top: none; }
+  table.f1005-tbl td:first-child { border-left: none; padding-left: 1pt; }
+  table.f1005-tbl td:last-child { border-right: none; padding-right: 1pt; }
+
+  .f-lbl {
+    font-size: 6.7pt;
+    font-weight: 400;
+    display: block;
+    margin-bottom: 2pt;
+    color: #111;
+  }
+  .f-val {
+    font-size: 8.5pt;
+    font-weight: 400;
+    color: #000;
+    white-space: pre-line;
+    padding-left: 8pt;
+    min-height: 10pt;
+  }
+  .f-val.flush {
+    padding-left: 2pt;
+  }
+  .f-val.sig {
+    font-family: 'Segoe Script', 'Brush Script MT', cursive !important;
+    font-size: 9.5pt;
+  }
+
+  .f-cert {
+    font-size: 6.5pt;
+    font-weight: 400;
+    padding: 2pt 1pt !important;
+    background: #ffffff;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  /* Crisp Light Checkboxes */
+  .cb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 7.5pt;
+    height: 7.5pt;
+    border: 0.5pt solid #555;
+    font-size: 6.8pt;
+    font-weight: 700;
+    line-height: 1;
+    margin-right: 3pt;
+    vertical-align: middle;
+    background: #ffffff;
+  }
+  .cb-wrap {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 6pt;
+    font-size: 6.7pt;
+    white-space: nowrap;
+  }
+
+  /* 12A Base Pay Underline */
+  .pay-amt-line {
+    display: flex;
+    align-items: baseline;
+    width: 96pt;
+    font-size: 8.5pt;
+    font-weight: 400;
+    margin-top: auto;
+    padding-bottom: 1pt;
+  }
+  .pay-amt-line .dollar {
+    margin-right: 3pt;
+    font-size: 7.5pt;
+  }
+  .pay-amt-line .uline {
+    flex: 1;
+    border-bottom: 0.5pt solid #555;
+    min-height: 10pt;
+    padding-left: 3pt;
+  }
+
+  /* Nested Sub-Tables (12B & 13) */
+  table.sub-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.sub-tbl th, table.sub-tbl td {
+    border: 0.5pt solid #777;
+    padding: 2.2pt 3.5pt;
+    font-size: 6.6pt;
+    font-weight: 400;
+    line-height: 1.18;
+    vertical-align: middle;
+    background: #ffffff;
+  }
+  table.sub-tbl th {
+    text-align: left;
+  }
+  table.sub-tbl td.num {
+    text-align: right;
+    font-size: 7.6pt;
+  }
+  table.sub-tbl td.mil-amt {
+    font-size: 7pt;
+    white-space: nowrap;
+  }
+  table.sub-tbl td.mil-amt .mil-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  table.sub-tbl td:first-child, table.sub-tbl th:first-child { border-left: none; }
+  table.sub-tbl td:last-child, table.sub-tbl th:last-child { border-right: none; }
+  table.sub-tbl tr:last-child td { border-bottom: none; }
+
+  .thru-line {
+    display: flex;
+    align-items: baseline;
+    font-size: 6.4pt;
+    margin-bottom: 2pt;
+  }
+  .thru-line .t-uline {
+    flex: 1;
+    border-bottom: 0.5pt solid #555;
+    margin-left: 3pt;
+    padding-left: 2pt;
+    font-size: 6.8pt;
+  }
+
+  /* Part III Item 23 Single-Line Underlines */
+  .prev-pay-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8pt;
+    margin-top: 12pt;
+    padding-left: 12pt;
+    font-size: 6.7pt;
+  }
+  .prev-pay-item {
+    display: flex;
+    align-items: baseline;
+    flex: 1;
+    gap: 3pt;
+  }
+  .prev-pay-item .line {
+    flex: 1;
+    border-bottom: 0.5pt solid #555;
+    min-height: 9pt;
+    font-size: 7.5pt;
+    padding-left: 2pt;
+  }
+
+  /* Footer */
+  .f1005-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 4pt;
+    font-size: 6.5pt;
+    color: #222;
+  }
+  .f1005-footer-left {
+    padding-top: 8pt;
+  }
+  .f1005-footer-right {
+    text-align: right;
+    line-height: 1.25;
+  }
+
+  @media print {
+    .voe-sheet.scan-blur {
+      filter: blur(var(--scan-blur)) contrast(0.96) brightness(0.992) !important;
+    }
+    .ref-underlay { display: none !important; }
+    html, body {
+      background: #ffffff !important;
+      height: auto !important;
+      overflow: visible !important;
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .editor-panel, .preview-toolbar, .drop-overlay, .modal-backdrop { display: none !important; }
+    .preview-workspace { height: auto !important; overflow: visible !important; display: block !important; }
+    .preview-area { padding: 0 !important; overflow: visible !important; display: block !important; }
+    .voe-sheet {
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 0.36in 0.42in 0.28in !important;
+      transform-origin: top left !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+<link rel="stylesheet" href="assets/drafts.css">
+ <link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script>
+</head>
+<body>
+
+<div class="drop-overlay" id="drop_overlay">
+  <h1>Drop VOE JSON File Here</h1>
+  <p>Supports .json exported from this builder or AI Prompt output</p>
+</div>
+
+<!-- AI Prompt Modal -->
+<div class="modal-backdrop" id="prompt_modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>AI VOE-to-Website Prompt Generator</h3>
+      <button class="btn-secondary" style="padding:3px 8px;" onclick="closePromptModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div>Copy this prompt and paste it into Gemini/ChatGPT/Claude with your paystubs or VOE request PDF. Paste the JSON output into the <strong>Smart Import</strong> box on the left.</div>
+      <textarea id="ai_prompt_text" readonly></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closePromptModal()">Done</button>
+      <button class="btn-primary" id="copy_prompt_btn" onclick="copyAiPrompt()">Copy Prompt to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<aside class="editor-panel">
+  <div class="editor-sticky-top">
+    <nav id="suiteNav"><a href="index.html">Suite 60</a><a href="earnings.html">Earnings</a><a href="voe.html">Form 1005</a>
+    <button type="button" id="sendWage">Review in W-2 →</button></nav>
+    <div style="font-size:11px;color:#405867;margin:6px 0">Draft • Autosaves in this browser. Verify against original records.</div>
+    <div class="editor-header">
+      <h2>VOE Form 1005 Builder</h2>
+      <span class="engine-badge">FANNIE MAE 1005 v3</span>
+    </div>
+
+    <div class="toolbar-grid">
+      <button class="btn-primary" onclick="printVoe()">Print / PDF</button>
+      <button class="btn-secondary" onclick="clearToBlank()">Clear</button>
+      <button class="btn-secondary" id="exampleDraft">Example</button>
+
+
+
+    </div>
+    <div class="toolbar-sub">
+      <button class="btn-accent" onclick="openPromptModal()">AI Prompt</button>
+      <button class="btn-secondary" onclick="exportJson()">Export JSON</button>
+      <button class="btn-secondary" onclick="document.getElementById('import_file').click()">Import JSON</button>
+      <button class="btn-secondary" onclick="calcTotalsToast()">Verify Totals</button>
+      <input type="file" id="import_file" accept=".json,.txt" style="display:none" onchange="importFileHandler(event)">
+    </div>
+
+    <!-- Saved VOE Archive -->
+    <div class="archive-bar">
+      <div class="archive-bar-top">
+        <span>Saved VOE Archive</span>
+        <span id="archive_count" style="font-weight:600; color:#64748b;">0 saved</span>
+      </div>
+      <div class="archive-controls">
+        <select id="archive_select" onchange="loadArchivedVoe(this.value)">
+          <option value="">-- Select Saved VOE --</option>
+        </select>
+        <button type="button" class="btn-primary" style="padding:5px 8px;" onclick="saveCurrentToArchive()">Save</button>
+        <button type="button" class="btn-secondary" style="padding:5px 8px;" onclick="loadArchivedVoe()">Load</button>
+        <button type="button" class="btn-remove" style="padding:5px 7px;" onclick="deleteArchivedVoe()" title="Delete">&times;</button>
+      </div>
+    </div>
+
+    <div class="print-hint">Print dialog: <strong>US Letter</strong> &bull; <strong>Margins: None</strong> &bull; <strong>Background graphics: On</strong></div>
+  </div>
+
+  <div class="editor-scroll" id="editor_scroll">
+    <div class="smart-drop-box">
+      <div class="smart-drop-header">
+        <span class="smart-drop-title">Smart JSON Import</span>
+        <span style="font-size:10px; color:#64748b;">Paste AI JSON or drop .json file</span>
+      </div>
+      <textarea id="smart_paste_input" placeholder="Paste AI JSON output here..."></textarea>
+      <button class="btn-primary" style="width:100%; margin-top:5px;" onclick="parseSmartInput()">Import &amp; Populate VOE</button>
+      <div class="status-toast" id="import_status"></div>
+    </div>
+
+    <!-- Part I -->
+    <details open>
+      <summary>Part I — Request (Items 1–8)</summary>
+      <div class="section-body form-grid">
+        <div class="form-group"><label>Top-Right Loan / Ref #</label><input type="text" data-bind="top_loan_no"></div>
+        <div class="form-group"><label>6. Lender's Number</label><input type="text" data-bind="lender_no"></div>
+        <div class="form-group full"><label>1. To (Employer Name &amp; Address)</label><textarea class="form-ta" data-bind="to_employer"></textarea></div>
+        <div class="form-group full"><label>2. From (Lender Name, Address, Phone/Email)</label><textarea class="form-ta" data-bind="from_lender"></textarea></div>
+        <div class="form-group"><label>3. Signature of Lender</label><input type="text" data-bind="lender_sig"></div>
+        <div class="form-group"><label>4. Title</label><input type="text" data-bind="lender_title"></div>
+        <div class="form-group"><label>5. Date</label><input type="text" data-bind="req_date"></div>
+        <div class="form-group"><label>8. Signature of Applicant</label><input type="text" data-bind="applicant_sig"></div>
+        <div class="form-group full"><label>7. Name &amp; Address of Applicant (incl. Employee/Badge #)</label><textarea class="form-ta" data-bind="applicant_info"></textarea></div>
+      </div>
+    </details>
+
+    <!-- Part II -->
+    <details open>
+      <summary>Part II — Present Employment (Items 9–20)</summary>
+      <div class="section-body form-grid">
+        <div class="form-group"><label>9. Date of Employment</label><input type="text" data-bind="emp_date"></div>
+        <div class="form-group"><label>10. Present Position</label><input type="text" data-bind="present_pos"></div>
+        <div class="form-group full"><label>11. Probability of Continued Employment</label><input type="text" data-bind="prob_continued"></div>
+
+        <div class="form-group"><label>12A. Current Gross Base Pay ($)</label><input type="text" data-bind="base_pay_amt" placeholder="e.g. 95,000.00"></div>
+        <div class="form-group"><label>12A. Other Period (if checked)</label><input type="text" data-bind="base_pay_other"></div>
+        <div class="form-group full">
+          <label>12A. Pay Period Checkboxes</label>
+          <div class="check-row">
+            <label><input type="checkbox" data-check="period_annual"> Annual</label>
+            <label><input type="checkbox" data-check="period_monthly"> Monthly</label>
+            <label><input type="checkbox" data-check="period_weekly"> Weekly</label>
+            <label><input type="checkbox" data-check="period_hourly"> Hourly</label>
+            <label><input type="checkbox" data-check="period_other"> Other</label>
+          </div>
+        </div>
+
+        <div class="form-group full"><label>12B. Year To Date "Thru" Date</label><input type="text" data-bind="ytd_thru" placeholder="e.g. 11/20/2026"></div>
+        <div class="form-group"><label>Past Year 1 Label</label><input type="text" data-bind="py1_label" placeholder="e.g. 2025"></div>
+        <div class="form-group"><label>Past Year 2 Label</label><input type="text" data-bind="py2_label" placeholder="e.g. 2024"></div>
+
+        <div class="form-group full">
+          <label>12B. Base Pay (YTD / Past Yr 1 / Past Yr 2)</label>
+          <div class="form-grid-3">
+            <input type="text" placeholder="YTD" data-bind="g_base_ytd">
+            <input type="text" placeholder="Past Yr 1" data-bind="g_base_py1">
+            <input type="text" placeholder="Past Yr 2" data-bind="g_base_py2">
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>12B. Overtime (YTD / Past Yr 1 / Past Yr 2)</label>
+          <div class="form-grid-3">
+            <input type="text" placeholder="YTD" data-bind="g_ot_ytd">
+            <input type="text" placeholder="Past Yr 1" data-bind="g_ot_py1">
+            <input type="text" placeholder="Past Yr 2" data-bind="g_ot_py2">
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>12B. Commissions (YTD / Past Yr 1 / Past Yr 2)</label>
+          <div class="form-grid-3">
+            <input type="text" placeholder="YTD" data-bind="g_comm_ytd">
+            <input type="text" placeholder="Past Yr 1" data-bind="g_comm_py1">
+            <input type="text" placeholder="Past Yr 2" data-bind="g_comm_py2">
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>12B. Bonus (YTD / Past Yr 1 / Past Yr 2)</label>
+          <div class="form-grid-3">
+            <input type="text" placeholder="YTD" data-bind="g_bonus_ytd">
+            <input type="text" placeholder="Past Yr 1" data-bind="g_bonus_py1">
+            <input type="text" placeholder="Past Yr 2" data-bind="g_bonus_py2">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>14. Overtime Continuance</label>
+          <div class="check-row">
+            <label><input type="checkbox" data-check="ot_yes"> Yes</label>
+            <label><input type="checkbox" data-check="ot_no"> No</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>14. Bonus Continuance</label>
+          <div class="check-row">
+            <label><input type="checkbox" data-check="bonus_yes"> Yes</label>
+            <label><input type="checkbox" data-check="bonus_no"> No</label>
+          </div>
+        </div>
+
+        <div class="form-group"><label>15. Avg Hours / Week</label><input type="text" data-bind="avg_hours"></div>
+        <div class="form-group"><label>16. Next Pay Increase Date</label><input type="text" data-bind="next_inc_date"></div>
+        <div class="form-group"><label>17. Projected Next Increase</label><input type="text" data-bind="next_inc_amt"></div>
+        <div class="form-group"><label>18. Last Pay Increase Date</label><input type="text" data-bind="last_inc_date"></div>
+        <div class="form-group full"><label>19. Amount of Last Pay Increase</label><input type="text" data-bind="last_inc_amt"></div>
+        <div class="form-group full"><label>20. Remarks</label><textarea class="form-ta" data-bind="remarks"></textarea></div>
+      </div>
+    </details>
+
+    <!-- Part II Military -->
+    <details>
+      <summary>Item 13 — Military Personnel Only (Optional)</summary>
+      <div class="section-body form-grid">
+        <div class="form-group full"><label>Pay Grade</label><input type="text" data-bind="mil_grade"></div>
+        <div class="form-group"><label>Base Pay</label><input type="text" data-bind="mil_base"></div>
+        <div class="form-group"><label>Rations</label><input type="text" data-bind="mil_rations"></div>
+        <div class="form-group"><label>Flight or Hazard</label><input type="text" data-bind="mil_flight"></div>
+        <div class="form-group"><label>Clothing</label><input type="text" data-bind="mil_clothing"></div>
+        <div class="form-group"><label>Quarters</label><input type="text" data-bind="mil_quarters"></div>
+        <div class="form-group"><label>Pro Pay</label><input type="text" data-bind="mil_pro"></div>
+        <div class="form-group"><label>Overseas / Combat</label><input type="text" data-bind="mil_overseas"></div>
+        <div class="form-group"><label>Variable Housing</label><input type="text" data-bind="mil_vha"></div>
+      </div>
+    </details>
+
+    <!-- Part III -->
+    <details>
+      <summary>Part III — Previous Employment (Items 21–25)</summary>
+      <div class="section-body form-grid">
+        <div class="form-group"><label>21. Date Hired</label><input type="text" data-bind="prev_hired"></div>
+        <div class="form-group"><label>22. Date Terminated</label><input type="text" data-bind="prev_term"></div>
+        <div class="form-group"><label>23. Base</label><input type="text" data-bind="prev_base"></div>
+        <div class="form-group"><label>23. Overtime</label><input type="text" data-bind="prev_ot"></div>
+        <div class="form-group"><label>23. Commissions</label><input type="text" data-bind="prev_comm"></div>
+        <div class="form-group"><label>23. Bonus</label><input type="text" data-bind="prev_bonus"></div>
+        <div class="form-group full"><label>24. Reason for Leaving</label><input type="text" data-bind="prev_reason"></div>
+        <div class="form-group full"><label>25. Position Held</label><input type="text" data-bind="prev_pos"></div>
+      </div>
+    </details>
+
+    <!-- Part IV -->
+    <details open>
+      <summary>Part IV — Authorized Signature &amp; Footer (Items 26–30)</summary>
+      <div class="section-body form-grid">
+        <div class="form-group"><label>26. Signature of Employer</label><input type="text" data-bind="emp_sig"></div>
+        <div class="form-group"><label>27. Title</label><input type="text" data-bind="emp_title"></div>
+        <div class="form-group"><label>28. Date</label><input type="text" data-bind="emp_sig_date"></div>
+        <div class="form-group"><label>29. Printed Name</label><input type="text" data-bind="emp_printed_name"></div>
+        <div class="form-group"><label>30. Phone No.</label><input type="text" data-bind="emp_phone"></div>
+        <div class="form-group"><label>Footer Left (Vendor)</label><input type="text" data-bind="footer_left"></div>
+        <div class="form-group full"><label>Footer Right Stack</label><textarea class="form-ta" data-bind="footer_right"></textarea></div>
+      </div>
+    </details>
+  </div>
+</aside>
+
+<main class="preview-workspace">
+  <div class="preview-toolbar">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+      <strong>Fannie Mae Form 1005 (July 96)</strong>
+      <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; background:#eef6ff; color:#0073cf; border:1px solid #bfdbfe; padding:3px 8px; border-radius:4px; font-size:11px; text-transform:none;">
+        <input type="checkbox" id="fit_one_page_chk" checked onchange="toggleFitOnePage(this.checked)" style="margin:0; cursor:pointer;">
+        Fit 1 Page
+      </label>
+    </div>
+    <div class="zoom-controls">
+      <button type="button" id="underlay_btn" onclick="triggerUnderlay()" style="padding:3px 8px; font-size:11px; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#1e293b; font-weight:600;">Underlay: Off</button>
+      <input type="file" id="underlay_file" accept="image/*" style="display:none" onchange="loadUnderlayImage(event)">
+      <input type="range" id="underlay_slider" min="0.1" max="0.85" step="0.05" value="0.35" oninput="updateUnderlayOpacity(this.value)" style="width:58px; display:none;">
+      <button type="button" id="underlay_clear_btn" onclick="clearUnderlay()" style="display:none; padding:2px 6px; font-size:10.5px; border-radius:4px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c;">&times;</button>
+
+      <button type="button" id="blur_toggle_btn" onclick="toggleScanBlur()" style="padding:3px 8px; font-size:11px; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#1e293b; font-weight:600;">Blur: Off</button>
+      <input type="range" id="blur_slider" min="0.2" max="1.2" step="0.05" value="0.45" oninput="updateScanBlur(this.value)" style="width:58px; display:none;">
+
+      <span id="fit_status_badge" style="font-size:11px; font-weight:600; color:#047857;">Fit: 100%</span>
+      <label style="margin:0;">Zoom:</label>
+      <input type="range" id="zoom_slider" min="0.55" max="1.25" step="0.05" value="0.95" oninput="manualZoom(this.value)" style="width:74px;">
+      <span id="zoom_label">95%</span>
+    </div>
+  </div>
+
+  <div class="preview-area">
+    <div class="voe-sheet" id="voe_preview" style="transform: scale(0.95);">
+      <div id="voe_content"></div>
+      <img id="ref_underlay" class="ref-underlay" alt="">
+    </div>
+  </div>
+</main>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'voe_form1005_state_v3';
+  const ARCHIVE_KEY = 'voe_form1005_archive_v1';
+  const FENCE = '\x60\x60\x60';
+  const JSON_FENCE_RE = new RegExp('\\x60{3}(?:json)?\\s*([\\s\\S]*?)\\x60{3}', 'i');
+
+  const els = {
+    preview: document.getElementById('voe_preview'),
+    content: document.getElementById('voe_content'),
+    refUnderlay: document.getElementById('ref_underlay'),
+    underlayBtn: document.getElementById('underlay_btn'),
+    underlayFile: document.getElementById('underlay_file'),
+    underlaySlider: document.getElementById('underlay_slider'),
+    underlayClearBtn: document.getElementById('underlay_clear_btn'),
+    archiveSelect: document.getElementById('archive_select'),
+    archiveCount: document.getElementById('archive_count'),
+    fitBadge: document.getElementById('fit_status_badge'),
+    zoomSlider: document.getElementById('zoom_slider'),
+    zoomLabel: document.getElementById('zoom_label'),
+    blurBtn: document.getElementById('blur_toggle_btn'),
+    blurSlider: document.getElementById('blur_slider'),
+    importStatus: document.getElementById('import_status'),
+    pasteInput: document.getElementById('smart_paste_input'),
+    dropOverlay: document.getElementById('drop_overlay'),
+    editorScroll: document.getElementById('editor_scroll')
+  };
+
+  const defaultBlankState = () => ({
+    top_loan_no: '',
+    to_employer: '',
+    from_lender: '',
+    lender_sig: '',
+    lender_title: '',
+    req_date: '',
+    lender_no: '',
+    applicant_info: '',
+    applicant_sig: '',
+    emp_date: '',
+    present_pos: '',
+    prob_continued: '',
+    base_pay_amt: '',
+    base_pay_other: '',
+    period_annual: false,
+    period_monthly: false,
+    period_weekly: false,
+    period_hourly: false,
+    period_other: false,
+    ytd_thru: '',
+    py1_label: '',
+    py2_label: '',
+    g_base_ytd: '', g_base_py1: '', g_base_py2: '',
+    g_ot_ytd: '', g_ot_py1: '', g_ot_py2: '',
+    g_comm_ytd: '', g_comm_py1: '', g_comm_py2: '',
+    g_bonus_ytd: '', g_bonus_py1: '', g_bonus_py2: '',
+    mil_grade: '', mil_base: '', mil_rations: '', mil_flight: '',
+    mil_clothing: '', mil_quarters: '', mil_pro: '', mil_overseas: '', mil_vha: '',
+    ot_yes: false, ot_no: false,
+    bonus_yes: false, bonus_no: false,
+    avg_hours: '',
+    next_inc_date: '',
+    next_inc_amt: '',
+    last_inc_date: '',
+    last_inc_amt: '',
+    remarks: '',
+    prev_hired: '', prev_term: '', prev_base: '', prev_ot: '',
+    prev_comm: '', prev_bonus: '', prev_reason: '', prev_pos: '',
+    emp_sig: '',
+    emp_title: '',
+    emp_sig_date: '',
+    emp_printed_name: '',
+    emp_phone: '',
+    footer_left: 'ICE Mortgage Technology, Inc.',
+    footer_right: 'Fannie Mae Form 1005   July 96\nGVOE_S   0118\nGVOES (POD)'
+  });
+
+  let state = defaultBlankState();
+ document.getElementById('exampleDraft').onclick=()=>{
+   if(!confirm('Replace the current draft with fictional example data? Save your work first.'))return;
+   mergeState({to_employer:'Sample Company',applicant_info:'Alex Example',base_pay_amt:'25',period_hourly:true,avg_hours:'40',g_base_ytd:'24000',g_base_py1:'52000',g_base_py2:'51000',py1_label:'2025',py2_label:'2024',ytd_thru:'06/12/2026'});
+ };
+ document.getElementById('sendWage').onclick=()=>window.reviewWages(state);
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const amountFormat = new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function readAmount(raw){
+    const value=String(raw??'').trim();
+    if(!value)return null;
+    if(!/^[+-]?\$?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/.test(value))return NaN;
+    const n=Number(value.replace(/[$,]/g,''));
+    return Number.isSafeInteger(Math.round(n*100))?n:NaN;
+  }
+  const parseMoney=readAmount;
+  const fmtMoney=n=>amountFormat.format(n);
+  const cbMark = (checked) => `<span class="cb">${checked ? 'X' : '&nbsp;'}</span>`;
+
+  let toastTimer = null;
+  function showToast(msg, isErr = false) {
+    els.importStatus.textContent = msg;
+    els.importStatus.style.color = isErr ? '#b91c1c' : '#047857';
+    els.importStatus.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { els.importStatus.style.display = 'none'; }, 5000);
+  }
+
+  function sumCol(keys) {
+    let sum = 0, hasAny = false;
+    for (const k of keys) {
+      const v = parseMoney(state[k]);
+      if(Number.isNaN(v))return 'Check input';
+      if (v !== null) { sum += v; hasAny = true; }
+    }
+    return hasAny ? fmtMoney(sum) : '';
+  }
+
+  window.calcTotalsToast = () => {
+    const ytd = sumCol(['g_base_ytd', 'g_ot_ytd', 'g_comm_ytd', 'g_bonus_ytd']) || '0.00';
+    const py1 = sumCol(['g_base_py1', 'g_ot_py1', 'g_comm_py1', 'g_bonus_py1']) || '0.00';
+    const py2 = sumCol(['g_base_py2', 'g_ot_py2', 'g_comm_py2', 'g_bonus_py2']) || '0.00';
+    showToast(`12B Totals — YTD: $${ytd} | Past Yr 1: $${py1} | Past Yr 2: $${py2}`);
+  };
+
+  /* Archive */
+  function readArchive() {
+    try {
+      const raw = localStorage.getItem(ARCHIVE_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (_) { return {}; }
+  }
+  function writeArchive(archive) {
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch (_) {}
+  }
+  function refreshArchiveSelect(selectedId = '') {
+    const archive = readArchive();
+    const entries = Object.entries(archive).sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0));
+    els.archiveCount.textContent = `${entries.length} saved`;
+    els.archiveSelect.innerHTML = `<option value="">-- Select Saved VOE --</option>` +
+      entries.map(([id, item]) => `<option value="${esc(id)}"${id === selectedId ? ' selected' : ''}>${esc(item.label)}</option>`).join('');
+  }
+  window.saveCurrentToArchive = () => {
+    const name = (state.applicant_info || 'Applicant').split('\n')[0].trim();
+    const loan = (state.lender_no || state.top_loan_no || 'NoLoan').trim();
+    const id = `${name}__${loan}`;
+    const label = `${name} — #${loan}${state.base_pay_amt ? ' — $' + state.base_pay_amt : ''}`;
+    const archive = readArchive();
+    archive[id] = { label, savedAt: Date.now(), data: JSON.parse(JSON.stringify(state)) };
+    writeArchive(archive);
+    refreshArchiveSelect(id);
+    showToast(`Saved "${label}" to VOE Archive.`);
+  };
+  window.loadArchivedVoe = (explicitId = null) => {
+    const id = explicitId !== null ? explicitId : els.archiveSelect.value;
+    if (!id) return;
+    const archive = readArchive();
+    if (!archive[id] || !archive[id].data) return;
+    mergeState(archive[id].data);
+    showToast(`Loaded "${archive[id].label}" from VOE Archive.`);
+  };
+  window.deleteArchivedVoe = () => {
+    const id = els.archiveSelect.value;
+    if (!id) { showToast('Select a saved VOE first.', true); return; }
+    const archive = readArchive();
+    const label = archive[id] ? archive[id].label : id;
+    delete archive[id];
+    writeArchive(archive);
+    refreshArchiveSelect('');
+    showToast(`Deleted "${label}".`);
+  };
+
+  /* AI Prompt */
+  const AI_PROMPT = [
+    'Convert the attached VOE request or paystub data into the exact JSON schema below for my Fannie Mae Form 1005 VOE Builder.',
+    '',
+    'RULES:',
+    '- Output ONLY valid JSON inside a single ' + FENCE + 'json code block.',
+    '- Use booleans (true/false) for checkbox fields and strings for all text/currency fields.',
+    '',
+    JSON.stringify(defaultBlankState(), null, 2),
+    '',
+    'DATA TO CONVERT:',
+    '[Paste VOE / paystub info here]'
+  ].join('\n');
+
+  window.openPromptModal = () => {
+    document.getElementById('ai_prompt_text').value = AI_PROMPT;
+    document.getElementById('prompt_modal').classList.add('open');
+  };
+  window.closePromptModal = () => document.getElementById('prompt_modal').classList.remove('open');
+  window.copyAiPrompt = async () => {
+    const text = document.getElementById('ai_prompt_text').value;
+    try {
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copy_prompt_btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Prompt to Clipboard'; }, 2000);
+    } catch (_) {
+      document.getElementById('ai_prompt_text').select();
+      document.execCommand('copy');
+    }
+  };
+
+  function mergeState(parsed) {
+    const base = defaultBlankState();
+    if (parsed && typeof parsed === 'object') {
+      for (const k of Object.keys(base)) {
+        if (parsed[k] !== undefined && parsed[k] !== null) {
+          base[k] = typeof base[k] === 'boolean' ? /^(true|yes|1|x)$/i.test(String(parsed[k]).trim()) : String(parsed[k]);
+        }
+      }
+    }
+    for(const prefix of ['period_','bonus_','ot_']){
+      if(Object.keys(base).filter(k=>k.startsWith(prefix)&&base[k]).length>1)throw new Error('Conflicting options for '+prefix.slice(0,-1));
+    }
+    state = base;
+    syncInputsFromState();
+  }
+
+  window.parseSmartInput = (overrideText = null) => {
+    const raw = (overrideText !== null ? overrideText : els.pasteInput.value).trim();
+    if (!raw) { showToast('Paste JSON first.', true); return; }
+    const m = raw.match(JSON_FENCE_RE);
+    let cand = m ? m[1].trim() : raw;
+    if (!cand.startsWith('{')) {
+      const a = cand.indexOf('{'), b = cand.lastIndexOf('}');
+      if (a !== -1 && b > a) cand = cand.slice(a, b + 1);
+    }
+    try {
+      mergeState(JSON.parse(cand));
+      showToast('Imported VOE JSON successfully!');
+    } catch (e) {
+      showToast('JSON error: ' + e.message, true);
+    }
+  };
+
+  function milRow(label, val) {
+    return `<tr><td>${label}</td><td class="mil-amt"><div class="mil-flex"><span>$</span><span>${esc(val)}</span></div></td></tr>`;
+  }
+
+  /* Render Form 1005 */
+  function renderVoe(d) {
+    const totYtd = sumCol(['g_base_ytd', 'g_ot_ytd', 'g_comm_ytd', 'g_bonus_ytd']);
+    const totPy1 = sumCol(['g_base_py1', 'g_ot_py1', 'g_comm_py1', 'g_bonus_py1']);
+    const totPy2 = sumCol(['g_base_py2', 'g_ot_py2', 'g_comm_py2', 'g_bonus_py2']);
+
+    return `
+      <div class="f1005-top">
+        <div class="f1005-title">Request for Verification of Employment</div>
+        <div class="f1005-loan-no">${esc(d.top_loan_no)}</div>
+      </div>
+
+      <div class="f1005-notice">
+        <strong>Privacy Act Notice:</strong> This information is to be used by the agency collecting it or its assignees in determining whether you qualify as a prospective mortgagor under its program. It will not be disclosed outside the agency except as required and permitted by law. You do not have to provide this information, but if you do not your application for approval as a prospective mortgagor or borrower may be delayed or rejected. The information requested in this form is authorized by Title 38, USC, Chapter 37 (if VA); by 12 USC, Section 1701 et. seq. (if HUD/FHA); by 42 USC, Section 1452b (if HUD/CPD); and Title 42 USC, 1471 et. seq., or 7 USC, 1921 et. seq. (if USDA/FmHA).
+      </div>
+
+      <div class="f1005-instructions">
+        <div class="f1005-inst-lbl">Instructions:</div>
+        <div class="f1005-inst-body">
+          Lender &ndash; Complete items 1 through 7. Have applicant complete item 8. Forward directly to employer named in item 1.<br>
+          Employer &ndash; Please complete either Part II or Part III as applicable. Complete Part IV and return directly to lender named in item 2.<br>
+          The form is to be transmitted directly to the lender and is not to be transmitted through the applicant or any other party.
+        </div>
+      </div>
+
+      <!-- PART I -->
+      <div class="f1005-part-bar">Part I - Request</div>
+      <table class="f1005-tbl">
+        <colgroup>
+          <col style="width:24%"><col style="width:26%"><col style="width:4%"><col style="width:22%"><col style="width:24%">
+        </colgroup>
+        <tr>
+          <td colspan="2" style="height:66pt;">
+            <span class="f-lbl">1. To (Name and address of employer)</span>
+            <div class="f-val">${esc(d.to_employer)}</div>
+          </td>
+          <td colspan="3" style="height:66pt;">
+            <span class="f-lbl">2. From (Name and address of lender)</span>
+            <div class="f-val">${esc(d.from_lender)}</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5" class="f-cert">I certify that this verification has been sent directly to the employer and has not passed through the hands of the applicant or any other interested party.</td>
+        </tr>
+        <tr>
+          <td style="height:26pt;">
+            <span class="f-lbl">3. Signature of Lender</span>
+            <div class="f-val sig">${esc(d.lender_sig)}</div>
+          </td>
+          <td colspan="2">
+            <span class="f-lbl">4. Title</span>
+            <div class="f-val">${esc(d.lender_title)}</div>
+          </td>
+          <td>
+            <span class="f-lbl">5. Date</span>
+            <div class="f-val">${esc(d.req_date)}</div>
+          </td>
+          <td>
+            <span class="f-lbl">6. Lender's Number (Optional)</span>
+            <div class="f-val">${esc(d.lender_no)}</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5" class="f-cert">I have applied for a mortgage loan and stated that I am now or was formerly employed by you. My signature below authorizes verification of this information.</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="height:44pt; border-bottom:none;">
+            <span class="f-lbl">7. Name and Address of Applicant (include employee or badge number)</span>
+            <div class="f-val">${esc(d.applicant_info)}</div>
+          </td>
+          <td colspan="2" style="height:44pt; border-bottom:none;">
+            <span class="f-lbl">8. Signature of Applicant</span>
+            <div class="f-val">${esc(d.applicant_sig)}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- PART II -->
+      <div class="f1005-part-bar">Part II &ndash; Verification of Present Employment</div>
+      <table class="f1005-tbl">
+        <colgroup>
+          <col style="width:32%"><col style="width:17%"><col style="width:15%"><col style="width:7%"><col style="width:29%">
+        </colgroup>
+        <tr>
+          <td style="height:22pt;">
+            <span class="f-lbl">9. Applicant's Date of Employment</span>
+            <div class="f-val flush">${esc(d.emp_date)}</div>
+          </td>
+          <td colspan="2">
+            <span class="f-lbl">10. Present Position</span>
+            <div class="f-val flush">${esc(d.present_pos)}</div>
+          </td>
+          <td colspan="2">
+            <span class="f-lbl">11. Probability of Continued Employment</span>
+            <div class="f-val flush">${esc(d.prob_continued)}</div>
+          </td>
+        </tr>
+        <tr>
+          <!-- Left: 12A + 12B (49%) -->
+          <td colspan="2" style="padding:0;">
+            <div style="display:flex; flex-direction:column; height:100%;">
+              <div style="padding:2.5pt 4pt 4pt; border-bottom:0.5pt solid #777;">
+                <span class="f-lbl">12A. Current Gross Base Pay (Enter Amount and Check Period)</span>
+                <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:6pt; margin-top:4pt;">
+                  <div class="pay-amt-line"><span class="dollar">$</span><span class="uline">${esc(d.base_pay_amt)}</span></div>
+                  <div style="display:grid; grid-template-columns:auto auto; gap:2.5pt 10pt;">
+                    <span class="cb-wrap">${cbMark(d.period_annual)} Annual</span>
+                    <span class="cb-wrap">${cbMark(d.period_hourly)} Hourly</span>
+                    <span class="cb-wrap">${cbMark(d.period_monthly)} Monthly</span>
+                    <span class="cb-wrap">${cbMark(d.period_other)} Other ${d.base_pay_other ? '(' + esc(d.base_pay_other) + ')' : '(Specify)'}</span>
+                    <span class="cb-wrap">${cbMark(d.period_weekly)} Weekly</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:center; font-size:6.8pt; padding:2pt 0; border-bottom:0.5pt solid #777;">
+                12B. Gross Earnings
+              </div>
+              <table class="sub-tbl" style="flex:1;">
+                <colgroup>
+                  <col style="width:24%"><col style="width:26%"><col style="width:25%"><col style="width:25%">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th style="border-top:none;">Type</th>
+                    <th style="border-top:none;">Year To Date</th>
+                    <th style="border-top:none;">Past Year</th>
+                    <th style="border-top:none;">Past Year</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="height:26pt;">
+                    <td>Base Pay</td>
+                    <td style="vertical-align:top;">
+                      <div class="thru-line"><span>Thru</span><span class="t-uline">${esc(d.ytd_thru)}</span></div>
+                      <div style="text-align:right; font-size:7.6pt;">${esc(d.g_base_ytd)}</div>
+                    </td>
+                    <td class="num" style="vertical-align:bottom;">${esc(d.g_base_py1)}</td>
+                    <td class="num" style="vertical-align:bottom;">${esc(d.g_base_py2)}</td>
+                  </tr>
+                  <tr style="height:17pt;"><td>Overtime</td><td class="num">${esc(d.g_ot_ytd)}</td><td class="num">${esc(d.g_ot_py1)}</td><td class="num">${esc(d.g_ot_py2)}</td></tr>
+                  <tr style="height:17pt;"><td>Commissions</td><td class="num">${esc(d.g_comm_ytd)}</td><td class="num">${esc(d.g_comm_py1)}</td><td class="num">${esc(d.g_comm_py2)}</td></tr>
+                  <tr style="height:20pt;"><td>Bonus</td><td class="num">${esc(d.g_bonus_ytd)}</td><td class="num">${esc(d.g_bonus_py1)}</td><td class="num">${esc(d.g_bonus_py2)}</td></tr>
+                  <tr style="height:22pt;"><td>Total</td><td class="num">${totYtd}</td><td class="num">${totPy1}</td><td class="num">${totPy2}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+
+          <!-- Middle: 13 Military (22%) -->
+          <td colspan="2" style="padding:0;">
+            <div style="display:flex; flex-direction:column; height:100%;">
+              <div style="padding:2.5pt 3.5pt; border-bottom:0.5pt solid #777; font-size:6.6pt;">
+                13. For Military Personnel Only
+              </div>
+              <div style="padding:2.5pt 3.5pt; border-bottom:0.5pt solid #777; font-size:6.6pt;">
+                Pay Grade &nbsp;${esc(d.mil_grade)}
+              </div>
+              <table class="sub-tbl" style="flex:1;">
+                <colgroup><col style="width:52%"><col style="width:48%"></colgroup>
+                <thead><tr><th style="border-top:none;">Type</th><th style="border-top:none;">Monthly Amount</th></tr></thead>
+                <tbody>
+                  ${milRow('Base Pay', d.mil_base)}
+                  ${milRow('Rations', d.mil_rations)}
+                  ${milRow('Flight or Hazard', d.mil_flight)}
+                  ${milRow('Clothing', d.mil_clothing)}
+                  ${milRow('Quarters', d.mil_quarters)}
+                  ${milRow('Pro Pay', d.mil_pro)}
+                  ${milRow('Overseas or<br>Combat', d.mil_overseas)}
+                  ${milRow('Variable Housing<br>Allowance', d.mil_vha)}
+                </tbody>
+              </table>
+            </div>
+          </td>
+
+          <!-- Right: 14-19 (29%) -->
+          <td style="padding:0;">
+            <div style="padding:2.5pt 4pt; border-bottom:0.5pt solid #777;">
+              <span class="f-lbl">14. If Overtime or Bonus is Applicable, Is Its Continuance Likely?</span>
+              <div style="margin-top:3pt; display:flex; justify-content:space-between; font-size:6.6pt; padding-left:10pt;">
+                <span>Overtime</span>
+                <span><span class="cb-wrap">${cbMark(d.ot_yes)} Yes</span><span class="cb-wrap" style="margin-right:0;">${cbMark(d.ot_no)} No</span></span>
+              </div>
+              <div style="margin-top:3pt; display:flex; justify-content:space-between; font-size:6.6pt; padding-left:10pt;">
+                <span>Bonus</span>
+                <span><span class="cb-wrap">${cbMark(d.bonus_yes)} Yes</span><span class="cb-wrap" style="margin-right:0;">${cbMark(d.bonus_no)} No</span></span>
+              </div>
+            </div>
+            <div style="padding:2.5pt 4pt; border-bottom:0.5pt solid #777; min-height:24pt;">
+              <span class="f-lbl">15. If paid hourly - average hours per week</span>
+              <div class="f-val flush">${esc(d.avg_hours)}</div>
+            </div>
+            <div style="padding:2.5pt 4pt; border-bottom:0.5pt solid #777; min-height:26pt;">
+              <span class="f-lbl">16. Date of applicant's next pay increase</span>
+              <div class="f-val flush">${esc(d.next_inc_date)}</div>
+            </div>
+            <div style="padding:2.5pt 4pt; border-bottom:0.5pt solid #777; min-height:24pt;">
+              <span class="f-lbl">17. Projected amount of next pay increase</span>
+              <div class="f-val flush">${esc(d.next_inc_amt)}</div>
+            </div>
+            <div style="padding:2.5pt 4pt; border-bottom:0.5pt solid #777; min-height:24pt;">
+              <span class="f-lbl">18. Date of applicant's last pay increase</span>
+              <div class="f-val flush">${esc(d.last_inc_date)}</div>
+            </div>
+            <div style="padding:2.5pt 4pt; min-height:24pt;">
+              <span class="f-lbl">19. Amount of last pay increase</span>
+              <div class="f-val flush">${esc(d.last_inc_amt)}</div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5" style="height:40pt; border-bottom:none;">
+            <span class="f-lbl">20. Remarks (If employee was off work for any length of time, please indicate time period and reason)</span>
+            <div class="f-val flush">${esc(d.remarks)}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- PART III -->
+      <div class="f1005-part-bar">Part III &ndash; Verification of Previous Employment</div>
+      <table class="f1005-tbl">
+        <colgroup><col style="width:25%"><col style="width:25%"><col style="width:50%"></colgroup>
+        <tr>
+          <td style="height:24pt;">
+            <span class="f-lbl">21. Date Hired</span>
+            <div class="f-val flush">${esc(d.prev_hired)}</div>
+          </td>
+          <td rowspan="2" colspan="2">
+            <span class="f-lbl">23. Salary/Wage at Termination Per (Year) (Month) (Week)</span>
+            <div class="prev-pay-row">
+              <div class="prev-pay-item"><span>Base</span><span class="line">${esc(d.prev_base)}</span></div>
+              <div class="prev-pay-item"><span>Overtime</span><span class="line">${esc(d.prev_ot)}</span></div>
+              <div class="prev-pay-item"><span>Commissions</span><span class="line">${esc(d.prev_comm)}</span></div>
+              <div class="prev-pay-item"><span>Bonus</span><span class="line">${esc(d.prev_bonus)}</span></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="height:24pt;">
+            <span class="f-lbl">22. Date Terminated</span>
+            <div class="f-val flush">${esc(d.prev_term)}</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="height:24pt; border-bottom:none;">
+            <span class="f-lbl">24. Reason for Leaving</span>
+            <div class="f-val flush">${esc(d.prev_reason)}</div>
+          </td>
+          <td style="height:24pt; border-bottom:none;">
+            <span class="f-lbl">25. Position Held</span>
+            <div class="f-val flush">${esc(d.prev_pos)}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- PART IV -->
+      <div class="f1005-part-bar part4">
+        <strong>Part IV &ndash; Authorized Signature -</strong> Federal statutes provide severe penalties for any fraud, intentional misrepresentation, or criminal connivance or conspiracy purposed to influence the issuance of any guaranty or insurance by the VA Secretary, the U.S.D.A., FmHA/FHA Commissioner, or the HUD/CPD Assistant Secretary.
+      </div>
+      <table class="f1005-tbl">
+        <colgroup><col style="width:48%"><col style="width:28%"><col style="width:24%"></colgroup>
+        <tr>
+          <td style="height:28pt;">
+            <span class="f-lbl">26. Signature of Employer</span>
+            <div class="f-val sig">${esc(d.emp_sig)}</div>
+          </td>
+          <td>
+            <span class="f-lbl">27. Title (Please print or type)</span>
+            <div class="f-val flush">${esc(d.emp_title)}</div>
+          </td>
+          <td rowspan="2">
+            <span class="f-lbl">28. Date</span>
+            <div class="f-val flush">${esc(d.emp_sig_date)}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="height:28pt;">
+            <span class="f-lbl">29. Please print or type name signed in Item 26.</span>
+            <div class="f-val flush">${esc(d.emp_printed_name)}</div>
+          </td>
+          <td>
+            <span class="f-lbl">30. Phone No.</span>
+            <div class="f-val flush">${esc(d.emp_phone)}</div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="f1005-footer">
+        <div class="f1005-footer-left">${esc(d.footer_left)}</div>
+        <div class="f1005-footer-right" style="white-space:pre-line;">${esc(d.footer_right)}</div>
+      </div>
+    `;
+  }
+
+  let rafPending = false;
+  let saveTimer = null;
+  function persistDraft(){
+    clearTimeout(saveTimer);
+    saveTimer=null;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch { showToast('Autosave failed. Export JSON to keep changes.'); }
+  }
+  window.addEventListener('pagehide',()=>{ if(rafPending || saveTimer) persistDraft(); });
+  function scheduleRender() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      for(const input of els.editorScroll.querySelectorAll('[data-bind^="g_"]')){
+        input.setAttribute('aria-invalid',String(Number.isNaN(readAmount(input.value))));
+      }
+      els.content.innerHTML = renderVoe(state);
+      updateFitScale();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(persistDraft,250);
+    });
+  }
+
+  function syncInputsFromState() {
+    document.querySelectorAll('[data-bind]').forEach(el => {
+      el.value = state[el.getAttribute('data-bind')] ?? '';
+    });
+    document.querySelectorAll('[data-check]').forEach(el => {
+      el.checked = !!state[el.getAttribute('data-check')];
+    });
+    scheduleRender();
+  }
+
+  els.editorScroll.addEventListener('input', (e) => {
+    const k = e.target.getAttribute('data-bind');
+    if (k) { state[k] = e.target.value; scheduleRender(); }
+  });
+
+  els.editorScroll.addEventListener('change', (e) => {
+    const ck = e.target.getAttribute('data-check');
+    if(!ck)return;
+    if(e.target.checked){
+      const group=ck.split('_')[0];
+      if(['period','ot','bonus'].includes(group)){
+        for(const el of els.editorScroll.querySelectorAll('[data-check^="'+group+'_"]')){
+          if(el!==e.target)state[el.dataset.check]=el.checked=false;
+        }
+      }
+    }
+    state[ck]=e.target.checked;
+    scheduleRender();
+  });
+
+  /* Presets */
+  window.clearToBlank = () => {
+    state = defaultBlankState();
+    syncInputsFromState();
+  };
+
+  /* Fit to 1 Page + Print */
+  const dynamicPageStyle = document.createElement('style');
+  document.head.appendChild(dynamicPageStyle);
+  let fitOnePageEnabled = true;
+  let lastComputedPrintScale = 1.0;
+
+  window.updateFitScale = () => {
+    const sheet = els.preview;
+    const targetW = 816;
+    const targetH = 1056;
+
+    sheet.style.height = 'auto';
+    sheet.style.minHeight = targetH + 'px';
+    sheet.style.transform = 'none';
+
+    const naturalH = sheet.scrollHeight;
+    const naturalW = sheet.scrollWidth;
+
+    let fitScale = 1.0;
+    if (fitOnePageEnabled) {
+      fitScale = Math.min(1.0, targetH / naturalH, targetW / naturalW);
+      if (fitScale < 1.0) fitScale = Math.max(0.55, fitScale * 0.985);
+    }
+    lastComputedPrintScale = fitScale;
+    const userZoom = parseFloat(els.zoomSlider.value) || 0.95;
+
+    if (fitOnePageEnabled) {
+      els.fitBadge.textContent = fitScale < 0.999 ? `Fit: ${Math.round(fitScale * 100)}%` : 'Fit: 100%';
+      sheet.style.transform = `scale(${(userZoom * fitScale).toFixed(4)})`;
+    } else {
+      els.fitBadge.textContent = 'Fit: Off';
+      sheet.style.transform = `scale(${userZoom})`;
+    }
+
+    const printScaleCss = fitOnePageEnabled ? lastComputedPrintScale.toFixed(4) : '1';
+    dynamicPageStyle.textContent = `
+      @media print {
+        @page { size: letter portrait; margin: 0; }
+        .voe-sheet {
+          width: 8.5in !important;
+          height: auto !important;
+          min-height: 11in !important;
+          transform: scale(${printScaleCss}) !important;
+          transform-origin: top left !important;
+        }
+      }
+    `;
+  };
+
+  window.addEventListener('beforeprint', updateFitScale);
+  window.addEventListener('resize', updateFitScale);
+  window.toggleFitOnePage = (checked) => { fitOnePageEnabled = !!checked; updateFitScale(); };
+  window.manualZoom = (val) => { els.zoomLabel.textContent = `${Math.round(val * 100)}%`; updateFitScale(); };
+
+  /* Underlay */
+  let underlayActive = false, underlayUrl = '';
+  window.triggerUnderlay = () => {
+    if (!underlayUrl) { els.underlayFile.click(); return; }
+    underlayActive = !underlayActive;
+    els.refUnderlay.classList.toggle('active', underlayActive);
+    els.underlayBtn.textContent = underlayActive ? 'Underlay: On' : 'Underlay: Off';
+    els.underlaySlider.style.display = underlayActive ? 'inline-block' : 'none';
+  };
+  window.loadUnderlayImage = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (underlayUrl) URL.revokeObjectURL(underlayUrl);
+    underlayUrl = URL.createObjectURL(file);
+    els.refUnderlay.src = underlayUrl;
+    underlayActive = true;
+    els.refUnderlay.classList.add('active');
+    els.underlayBtn.textContent = 'Underlay: On';
+    els.underlaySlider.style.display = 'inline-block';
+    els.underlayClearBtn.style.display = 'inline-block';
+    event.target.value = '';
+  };
+  window.updateUnderlayOpacity = (val) => document.documentElement.style.setProperty('--underlay-opacity', val);
+  window.clearUnderlay = () => {
+    if (underlayUrl) URL.revokeObjectURL(underlayUrl);
+    underlayUrl = ''; underlayActive = false;
+    els.refUnderlay.src = '';
+    els.refUnderlay.classList.remove('active');
+    els.underlayBtn.textContent = 'Underlay: Off';
+    els.underlaySlider.style.display = 'none';
+    els.underlayClearBtn.style.display = 'none';
+  };
+
+  /* Scan Blur */
+  let scanBlurEnabled = false;
+  window.toggleScanBlur = () => {
+    scanBlurEnabled = !scanBlurEnabled;
+    els.preview.classList.toggle('scan-blur', scanBlurEnabled);
+    els.blurBtn.textContent = scanBlurEnabled ? 'Blur: On' : 'Blur: Off';
+    els.blurSlider.style.display = scanBlurEnabled ? 'inline-block' : 'none';
+    if (scanBlurEnabled) updateScanBlur(els.blurSlider.value);
+  };
+  window.updateScanBlur = (val) => document.documentElement.style.setProperty('--scan-blur', `${val}px`);
+
+  /* Print / Export / Import / Drop */
+  window.printVoe = async () => {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 1500))]);
+      }
+    } catch (_) {}
+    updateFitScale();
+    setTimeout(() => window.print(), 60);
+  };
+
+  window.exportJson = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `voe-form1005-${state.lender_no || 'draft'}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  window.importFileHandler = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => { els.pasteInput.value = e.target.result; parseSmartInput(e.target.result); };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+      dragDepth++;
+      els.dropOverlay.classList.add('active');
+    }
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) els.dropOverlay.classList.remove('active');
+    }
+  });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    els.dropOverlay.classList.remove('active');
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = (ev) => { els.pasteInput.value = ev.target.result; parseSmartInput(ev.target.result); };
+      reader.readAsText(e.dataTransfer.files[0]);
+    }
+  });
+
+  try {
+    refreshArchiveSelect('');
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { mergeState(JSON.parse(saved)); } catch (_) { clearToBlank(); }
+    } else {
+      clearToBlank();
+    }
+  } catch (err) {
+    document.body.innerHTML = `<pre style="padding:20px;color:#b91c1c;font-family:monospace;">Boot error: ${err && err.stack ? err.stack : err}</pre>`;
+  }
+})();
+</script>
+<script src="assets/drafts.js"></script>
+</body>
+</html>

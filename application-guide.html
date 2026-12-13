@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Application Question Tree — Mortgage Suite</title>
+<style>
+  :root {
+    --bg: #13151a; --card: #1a1d23; --ink: #e8e8e8; --muted: #9aa0ab;
+    --line: #2a2d35; --rail: #3a3f4a; --green: #8CC63F; --green-deep: #a7d55f;
+    --green-tint: #22301a; --gold: #CBA24A; --gold-deep: #d9b567; --gold-tint: #2b2517;
+    --no-tint: #23262d; --flag: #ff8a5c; --flag-tint: #30201a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; line-height: 1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 120px; }
+  .masthead { margin-bottom: 22px; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 8px; }
+  h1 { font-size: clamp(24px, 4vw, 33px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 10px; }
+  h1 .accent { color: var(--green); }
+  .lede { color: var(--muted); max-width: 64ch; }
+  .audiobar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding: 11px 14px; background: var(--card); border: 1px dashed var(--line); border-radius: 10px; }
+  .audiobar-lbl { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .soon { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-tint); border: 1px solid var(--gold); border-radius: 999px; padding: 1px 8px; }
+  .audio-btn { appearance: none; border: 1px solid var(--line); background: var(--no-tint); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; opacity: .55; cursor: not-allowed; }
+  .audiobar-note { color: var(--muted); font-size: 12px; }
+  @media (max-width: 560px) { .audiobar-note { width: 100%; } }
+
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 26px; align-items: start; margin-top: 20px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---------- spine + stages ---------- */
+  .flow { position: relative; }
+  .flow::before { content: ""; position: absolute; left: 17px; top: 10px; bottom: 10px; width: 2px; background: var(--rail); }
+  .stage { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 14px; margin-bottom: 18px; }
+  .node { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #13151a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; border: 3px solid var(--bg); font-variant-numeric: tabular-nums; }
+  .stage.gold .node { background: var(--gold); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 12px; }
+  .card h2 { font-size: 15px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .card h2 .ask { font-weight: 500; font-style: italic; color: var(--muted); font-size: 13px; }
+
+  /* ---------- interactive prompts ---------- */
+  .prompt { padding: 9px 0; border-top: 1px dashed var(--line); }
+  .prompt:first-of-type { border-top: none; }
+  .q { font-weight: 700; display: block; margin-bottom: 6px; }
+  .q .sub { font-weight: 400; color: var(--muted); font-style: italic; }
+  .note { color: var(--muted); font-size: 12.5px; padding: 4px 0; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { appearance: none; border: 1px solid var(--line); background: var(--no-tint); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: all .12s; }
+  .opt:hover { border-color: var(--green); }
+  .opt.sel { background: var(--green-tint); border-color: var(--green); color: var(--green-deep); }
+  .opt.sel.flagopt { background: var(--flag-tint); border-color: var(--flag); color: var(--flag); }
+  .reveal { margin: 8px 0 2px 12px; padding-left: 12px; border-left: 2px solid var(--green); }
+  .reveal.flagged { border-left-color: var(--flag); }
+  .opt-flag { margin: 6px 0 2px 12px; padding: 6px 10px; background: var(--flag-tint); border: 1px solid var(--flag); border-radius: 7px; color: var(--flag); font-size: 12px; font-weight: 600; }
+  .opt-flag b { text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+
+  /* ---------- needs rail ---------- */
+  .needs { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px 16px; }
+  .needs h3 { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--green-deep); display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .needs-count { background: var(--green); color: #13151a; border-radius: 999px; font-size: 11px; padding: 1px 8px; font-weight: 800; }
+  .needs-empty { color: var(--muted); font-size: 12.5px; }
+  .needs ul { list-style: none; }
+  .needs li { position: relative; padding: 5px 0 5px 20px; font-size: 12.5px; border-top: 1px solid var(--line); }
+  .needs li:first-child { border-top: none; }
+  .needs li::before { content: "▸"; position: absolute; left: 4px; color: var(--green); }
+  .needs .flags { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .needs .flags li::before { content: "⚑"; color: var(--flag); }
+  .needs .flags li { color: var(--flag); }
+  .flags-h { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--flag); margin-bottom: 4px; }
+  .needs-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .needs-actions button { appearance: none; border: 1px solid var(--line); background: var(--no-tint); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .needs-actions button:hover { border-color: var(--green); color: var(--green-deep); }
+  .needs-actions .primary { background: var(--green); border-color: var(--green); color: #13151a; }
+  .brandline { margin-top: 26px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brandline b { color: var(--green); font-weight: 800; }
+
+  @media print {
+    body { font-size: 10.5px; background: #fff; color: #222; }
+    .flow, .brandline, .needs-actions { display: none; }
+    .layout { display: block; }
+    .needs { position: static; border: none; padding: 0; }
+    .needs h3 { color: #111; }
+  }
+</style>
+<link rel="stylesheet" href="assets/appearance.css"><link rel="stylesheet" href="assets/desk/suite.css"><script src="assets/appearance.js"></script><link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script>
+</head>
+<body><div id="deskNav"><a href="index.html">Mortgage Suite</a><a href="bank-statements.html">Bank income</a><a href="document-review.html">Review</a><a href="batch-organizer.html">Batch files</a><a href="mortgage-chat.html">Chat</a><a href="ai-settings.html">AI settings</a><a aria-current="page" href="application-guide.html">Application</a><a href="contractor-bid.html">203(k) bid</a></div>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">Mortgage Suite · Loan Officer Playbook</div>
+    <h1>Take an <span class="accent">Application</span></h1>
+    <p class="lede">Run the call top to bottom — purpose first, because it shapes everything after. Click each answer that applies; follow-ups open only when they matter, and your <b>needs list builds itself</b> on the right. Read it back to the borrower before you hang up.</p>
+    
+  </header>
+
+  <div class="layout">
+    <div class="flow" id="flow">
+    <section class="stage">
+      <div class="node">1</div>
+      <div class="card">
+        <h2>Loan purpose <span class="ask">"What are we trying to do today?"</span></h2>
+        
+        <div class="prompt"><span class="q">What's the goal?</span><div class="opts"><button class="opt" data-opt="" data-key="p1.0.0" data-pick="p1.0" data-multi="0">Purchase</button><button class="opt" data-opt="" data-key="p1.0.1" data-pick="p1.0" data-multi="0">Refinance</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">2</div>
+      <div class="card">
+        <h2>Borrowers <span class="ask">"Who's going to be on the loan?"</span></h2>
+        <div class="note">Always: Legal name (as on ID), DOB, SSN &amp; contact for each borrower · Government-issued photo ID for each borrower</div>
+        <div class="prompt"><span class="q">Co-borrower?</span><div class="opts"><button class="opt" data-opt="" data-key="p2.0.0" data-pick="p2.0" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p2.0.1" data-pick="p2.0" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Marital status?</span><div class="opts"><button class="opt" data-opt="" data-key="p2.1.0" data-pick="p2.1" data-multi="0">Married</button><button class="opt" data-opt="" data-key="p2.1.1" data-pick="p2.1" data-multi="0">Single</button><button class="opt" data-opt="" data-key="p2.1.2" data-pick="p2.1" data-multi="0">Separated</button></div></div><div class="prompt"><span class="q">U.S. citizen?</span><div class="opts"><button class="opt" data-opt="" data-key="p2.2.0" data-pick="p2.2" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p2.2.1" data-pick="p2.2" data-multi="0">No</button></div></div><div class="prompt"><span class="q">First-time buyer?</span><div class="opts"><button class="opt" data-opt="" data-key="p2.3.0" data-pick="p2.3" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p2.3.1" data-pick="p2.3" data-multi="0">No</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">3</div>
+      <div class="card">
+        <h2>Current housing <span class="ask">"Where do you live now?"</span></h2>
+        
+        <div class="prompt"><span class="q">At this address how long?</span><div class="opts"><button class="opt" data-opt="" data-key="p3.0.0" data-pick="p3.0" data-multi="0">2+ years</button><button class="opt" data-opt="" data-key="p3.0.1" data-pick="p3.0" data-multi="0">Under 2 years</button></div></div><div class="prompt"><span class="q">Do you rent or own?</span><div class="opts"><button class="opt" data-opt="" data-key="p3.1.0" data-pick="p3.1" data-multi="0">Rent</button><button class="opt" data-opt="" data-key="p3.1.1" data-pick="p3.1" data-multi="0">Own</button><button class="opt" data-opt="" data-key="p3.1.2" data-pick="p3.1" data-multi="0">Rent-free</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">4</div>
+      <div class="card">
+        <h2>Employment &amp; income <span class="ask">"How do you get paid?"</span></h2>
+        
+        <div class="prompt"><span class="q">Income type (pick all that apply):</span><div class="opts"><button class="opt" data-opt="" data-key="p4.0.0" data-pick="p4.0" data-multi="1">W-2 employee</button><button class="opt" data-opt="" data-key="p4.0.1" data-pick="p4.0" data-multi="1">Self-employed (25%+)</button><button class="opt" data-opt="" data-key="p4.0.2" data-pick="p4.0" data-multi="1">Retired</button><button class="opt" data-opt="" data-key="p4.0.3" data-pick="p4.0" data-multi="1">Other income</button></div></div>
+      </div>
+    </section>
+    <section class="stage gold">
+      <div class="node">5</div>
+      <div class="card">
+        <h2>Military service <span class="ask">"Have you or a spouse ever served?"</span></h2>
+        
+        <div class="prompt"><span class="q">Served (you or spouse)?</span><div class="opts"><button class="opt" data-opt="" data-key="p5.0.0" data-pick="p5.0" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p5.0.1" data-pick="p5.0" data-multi="0">No</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">6</div>
+      <div class="card">
+        <h2>Assets <span class="ask">"Where's the down payment and closing money coming from?"</span></h2>
+        <div class="note">Always: 2 months' statements for each account (institution, balance, whose name)</div>
+        <div class="prompt"><span class="q">Funds coming from (pick all):</span><div class="opts"><button class="opt" data-opt="" data-key="p6.0.0" data-pick="p6.0" data-multi="1">Own funds / savings</button><button class="opt" data-opt="" data-key="p6.0.1" data-pick="p6.0" data-multi="1">Gift</button><button class="opt" data-opt="" data-key="p6.0.2" data-pick="p6.0" data-multi="1">Home sale proceeds</button><button class="opt" data-opt="" data-key="p6.0.3" data-pick="p6.0" data-multi="1">Sale of an asset</button><button class="opt" data-opt="" data-key="p6.0.4" data-pick="p6.0" data-multi="1">401(k) loan / withdrawal</button><button class="opt" data-opt="" data-key="p6.0.5" data-pick="p6.0" data-multi="1">Cash on hand</button></div></div><div class="prompt"><span class="q">Earnest money already paid?</span><div class="opts"><button class="opt" data-opt="" data-key="p6.1.0" data-pick="p6.1" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p6.1.1" data-pick="p6.1" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Reserves required after closing?</span><div class="opts"><button class="opt" data-opt="" data-key="p6.2.0" data-pick="p6.2" data-multi="0">Likely (investment / multi-unit / multiple REO)</button><button class="opt" data-opt="" data-key="p6.2.1" data-pick="p6.2" data-multi="0">No</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">7</div>
+      <div class="card">
+        <h2>Liabilities <span class="ask">"What do you pay every month?"</span></h2>
+        <div class="note">Always: Car payments &amp; leases (leases always count) · Credit-card balances</div>
+        <div class="prompt"><span class="q">Student loans?</span><div class="opts"><button class="opt" data-opt="" data-key="p7.0.0" data-pick="p7.0" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p7.0.1" data-pick="p7.0" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Child support or alimony you PAY?</span><div class="opts"><button class="opt" data-opt="" data-key="p7.1.0" data-pick="p7.1" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p7.1.1" data-pick="p7.1" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Co-signed on anyone else's loan?</span><div class="opts"><button class="opt" data-opt="" data-key="p7.2.0" data-pick="p7.2" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p7.2.1" data-pick="p7.2" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Anything NOT on credit?</span><div class="opts"><button class="opt" data-opt="" data-key="p7.3.0" data-pick="p7.3" data-multi="1">Private / family loan</button><button class="opt" data-opt="" data-key="p7.3.1" data-pick="p7.3" data-multi="1">IRS payment plan</button><button class="opt" data-opt="" data-key="p7.3.2" data-pick="p7.3" data-multi="1">401(k) loan</button></div></div><div class="prompt"><span class="q">Paying off debts with this loan?</span><div class="opts"><button class="opt" data-opt="" data-key="p7.4.0" data-pick="p7.4" data-multi="0">Yes (cash-out)</button><button class="opt" data-opt="" data-key="p7.4.1" data-pick="p7.4" data-multi="0">No</button></div></div>
+      </div>
+    </section>
+    <section class="stage gold">
+      <div class="node">8</div>
+      <div class="card">
+        <h2>Other real estate <span class="ask">"Do you own any other properties?"</span></h2>
+        
+        <div class="prompt"><span class="q">Own other property?</span><div class="opts"><button class="opt" data-opt="" data-key="p8.0.0" data-pick="p8.0" data-multi="0">No</button><button class="opt" data-opt="" data-key="p8.0.1" data-pick="p8.0" data-multi="0">Yes</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">9</div>
+      <div class="card">
+        <h2>Credit <span class="ask">"Anything I should know before I pull credit?"</span></h2>
+        <div class="note">Always: Credit-pull authorization (soft or hard — say which)</div>
+        <div class="prompt"><span class="q">Ever filed bankruptcy?</span><div class="opts"><button class="opt" data-opt="" data-key="p9.0.0" data-pick="p9.0" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p9.0.1" data-pick="p9.0" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Foreclosure, short sale, or deed-in-lieu?</span><div class="opts"><button class="opt" data-opt="" data-key="p9.1.0" data-pick="p9.1" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p9.1.1" data-pick="p9.1" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Late mortgage/rent in last 12 months?</span><div class="opts"><button class="opt" data-opt="" data-key="p9.2.0" data-pick="p9.2" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p9.2.1" data-pick="p9.2" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Collections, charge-offs, judgments, or tax liens?</span><div class="opts"><button class="opt" data-opt="" data-key="p9.3.0" data-pick="p9.3" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p9.3.1" data-pick="p9.3" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Disputed accounts or a credit freeze?</span><div class="opts"><button class="opt" data-opt="" data-key="p9.4.0" data-pick="p9.4" data-multi="0">Disputed accounts</button><button class="opt" data-opt="" data-key="p9.4.1" data-pick="p9.4" data-multi="0">Credit frozen</button><button class="opt" data-opt="" data-key="p9.4.2" data-pick="p9.4" data-multi="0">Neither</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">10</div>
+      <div class="card">
+        <h2>Declarations <span class="ask">the gotcha catcher — every “yes” gets a follow-up</span></h2>
+        
+        <div class="prompt"><span class="q">Delinquent on any federal debt?</span><div class="opts"><button class="opt" data-opt="" data-key="p10.0.0" data-pick="p10.0" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p10.0.1" data-pick="p10.0" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Borrowing undisclosed funds, or another mortgage app in process?</span><div class="opts"><button class="opt" data-opt="" data-key="p10.1.0" data-pick="p10.1" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p10.1.1" data-pick="p10.1" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Owned property in the last 3 years?</span><div class="opts"><button class="opt" data-opt="" data-key="p10.2.0" data-pick="p10.2" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p10.2.1" data-pick="p10.2" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Any relationship with the seller?</span><div class="opts"><button class="opt" data-opt="" data-key="p10.3.0" data-pick="p10.3" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p10.3.1" data-pick="p10.3" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Intent to occupy as your primary?</span><div class="opts"><button class="opt" data-opt="" data-key="p10.4.0" data-pick="p10.4" data-multi="0">Yes — confirmed</button><button class="opt" data-opt="" data-key="p10.4.1" data-pick="p10.4" data-multi="0">No</button></div></div>
+      </div>
+    </section>
+    <section class="stage">
+      <div class="node">11</div>
+      <div class="card">
+        <h2>Wrap-up &amp; logistics</h2>
+        
+        <div class="prompt"><span class="q">How will you hold title?</span><div class="opts"><button class="opt" data-opt="" data-key="p11.0.0" data-pick="p11.0" data-multi="0">Individual</button><button class="opt" data-opt="" data-key="p11.0.1" data-pick="p11.0" data-multi="0">Joint</button><button class="opt" data-opt="" data-key="p11.0.2" data-pick="p11.0" data-multi="0">Trust</button><button class="opt" data-opt="" data-key="p11.0.3" data-pick="p11.0" data-multi="0">LLC</button></div></div><div class="prompt"><span class="q">Anyone on title who isn't on the loan?</span><div class="opts"><button class="opt" data-opt="" data-key="p11.1.0" data-pick="p11.1" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p11.1.1" data-pick="p11.1" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Hard deadlines?</span><div class="opts"><button class="opt" data-opt="" data-key="p11.2.0" data-pick="p11.2" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p11.2.1" data-pick="p11.2" data-multi="0">No</button></div></div><div class="prompt"><span class="q">Escrow taxes &amp; insurance, or pay yourself?</span><div class="opts"><button class="opt" data-opt="" data-key="p11.3.0" data-pick="p11.3" data-multi="0">Escrow</button><button class="opt" data-opt="" data-key="p11.3.1" data-pick="p11.3" data-multi="0">Waive</button></div></div><div class="prompt"><span class="q">Ready to consent?</span><div class="opts"><button class="opt" data-opt="" data-key="p11.4.0" data-pick="p11.4" data-multi="0">Yes</button><button class="opt" data-opt="" data-key="p11.4.1" data-pick="p11.4" data-multi="0">Not yet</button></div></div>
+      </div>
+    </section></div>
+    <aside>
+      <div class="needs" id="needs">
+    <h3>📋 Needs list <span class="needs-count">6</span></h3>
+    <ul><li>Legal name (as on ID), DOB, SSN &amp; contact for each borrower</li><li>Government-issued photo ID for each borrower</li><li>2 months' statements for each account (institution, balance, whose name)</li><li>Car payments &amp; leases (leases always count)</li><li>Credit-card balances</li><li>Credit-pull authorization (soft or hard — say which)</li></ul>
+    
+    <div class="needs-actions">
+      <button class="primary" id="nd-copy">Copy list</button>
+      <button id="nd-print">Print</button>
+      <button id="nd-reset">Reset</button>
+    </div></div>
+    </aside>
+  </div>
+
+  <footer class="brandline">
+    <span><b>Mortgage Suite</b> · Loan Officer Training</span>
+    <span>Follows the URLA / Form 1003 · internal reference only</span>
+  </footer>
+</div>
+
+<script>
+// Each option may add `needs` (documents), a `flag` (slow-down warning), and/or `reveal`
+// (follow-up prompts shown only when selected). Picks are single-select unless multi:true.
+const STAGES = [
+  { n:1, title:"Loan purpose", ask:'"What are we trying to do today?"', items:[
+    { q:"What's the goal?", opts:[
+      { label:"Purchase", reveal:[
+        { q:"Under contract?", opts:[
+          { label:"Yes", needs:["Fully executed purchase contract","Closing/contingency dates","Buyer's agent contact"] },
+          { label:"No — pre-approval", needs:["Target price range, area & timeline"] },
+        ]},
+        { q:"Down payment", opts:[
+          { label:"Under 20%", needs:["Mortgage insurance in the quote"], reveal:[
+            { q:"Program fit?", multi:true, opts:[
+              { label:"FHA" }, { label:"VA" }, { label:"USDA" }, { label:"Conv 97%" },
+            ]},
+          ]},
+          { label:"20%+" },
+          { label:"Gift / borrowed funds", needs:["Gift funds — see Assets (stage 6)"] },
+        ]},
+        { q:"Occupancy?", opts:[
+          { label:"Primary" },
+          { label:"Second home", flag:"No rental income allowed to qualify" },
+          { label:"Investment", needs:["Market-rent analysis (1007) if using rent"], reveal:[
+            { q:"Use rent to qualify?", opts:[{label:"Yes", needs:["Signed lease if already rented"]},{label:"No"}] },
+          ]},
+        ]},
+        { q:"Property type?", opts:[
+          { label:"Single-family" },
+          { label:"Condo", needs:["Condo questionnaire / HOA dues","Warrantability & litigation check"] },
+          { label:"2–4 unit", needs:["Existing leases","Owner-occupancy confirmation"] },
+          { label:"Manufactured", needs:["Proof titled as real property"] },
+          { label:"New build" },
+        ]},
+        { q:"Needs renovation?", opts:[
+          { label:"Yes", needs:["Contractor bid / scope & budget"], flag:"Limited vs Standard 203(k) / HomeStyle — set the timeline", reveal:[
+            { q:"Contractor picked?", opts:[{label:"Yes"},{label:"No"}] },
+          ]},
+          { label:"No" },
+        ]},
+      ]},
+      { label:"Refinance", reveal:[
+        { q:"Refi goal?", opts:[
+          { label:"Rate / term", needs:["Current mortgage statement","Note / current rate & loan type"], reveal:[
+            { q:"Streamline eligible?", opts:[{label:"FHA Streamline"},{label:"VA IRRRL"},{label:"Neither"}] },
+          ]},
+          { label:"Cash-out", needs:["List of debts/uses for the cash","Estimated home value"] },
+        ]},
+        { q:"Second lien, HELOC, or solar?", opts:[
+          { label:"Yes", needs:["2nd/HELOC statement — payoff or subordinate","Solar: owned / leased / PPA docs"] },
+          { label:"No" },
+        ]},
+        { q:"Listed for sale in the last 6 months?", opts:[
+          { label:"Yes", flag:"Seasoning issue — check cash-out eligibility" },
+          { label:"No" },
+        ]},
+      ]},
+    ]},
+  ]},
+
+  { n:2, title:"Borrowers", ask:'"Who\'s going to be on the loan?"',
+    base:["Legal name (as on ID), DOB, SSN & contact for each borrower","Government-issued photo ID for each borrower"], items:[
+    { q:"Co-borrower?", opts:[
+      { label:"Yes", needs:["Run the full intake for the co-borrower too"], reveal:[
+        { q:"Will they occupy?", opts:[{label:"Yes"},{label:"No — non-occupant", flag:"Non-occupant co-borrower rules apply"}] },
+      ]},
+      { label:"No" },
+    ]},
+    { q:"Marital status?", opts:[
+      { label:"Married" }, { label:"Single" },
+      { label:"Separated", flag:"Court-ordered support? → cross-check Liabilities (stage 7)" },
+    ]},
+    { q:"U.S. citizen?", opts:[
+      { label:"Yes" },
+      { label:"No", reveal:[
+        { q:"Permanent resident?", opts:[
+          { label:"Yes — green card", needs:["Permanent resident (green) card"] },
+          { label:"No", needs:["Visa type / EAD","Program eligibility check"] },
+        ]},
+      ]},
+    ]},
+    { q:"First-time buyer?", opts:[
+      { label:"Yes", needs:["Homebuyer education certificate (if DPA/FTHB program)"] },
+      { label:"No" },
+    ]},
+  ]},
+
+  { n:3, title:"Current housing", ask:'"Where do you live now?"', items:[
+    { q:"At this address how long?", opts:[
+      { label:"2+ years" },
+      { label:"Under 2 years", needs:["Prior addresses until 2 years are covered"] },
+    ]},
+    { q:"Do you rent or own?", opts:[
+      { label:"Rent", needs:["Landlord contact (VOR)","12-mo rent payment history if paid electronically"] },
+      { label:"Own", reveal:[
+        { q:"Plan at closing?", opts:[
+          { label:"Selling", needs:["Listing/contract","Estimated net proceeds → Assets"] },
+          { label:"Renting it out", needs:["Signed lease → Other real estate (stage 8)"] },
+          { label:"Keeping vacant", flag:"Both payments count in DTI" },
+        ]},
+        { q:"Mortgaged?", opts:[
+          { label:"Yes", needs:["Current mortgage statement"], reveal:[
+            { q:"Payment include taxes & insurance?", opts:[{label:"Yes"},{label:"No", needs:["Annual property taxes + insurance amounts"]}] },
+          ]},
+          { label:"No (owned free & clear)" },
+        ]},
+        { q:"HOA / HELOC / 2nd lien?", opts:[{label:"Yes", needs:["HOA dues; HELOC/2nd balance & payment"]},{label:"No"}] },
+      ]},
+      { label:"Rent-free", needs:["Homeowner letter (FHA) — with whom & how long"] },
+    ]},
+  ]},
+
+  { n:4, title:"Employment & income", ask:'"How do you get paid?"', items:[
+    { q:"Income type (pick all that apply):", multi:true, opts:[
+      { label:"W-2 employee", needs:["Most recent 30 days of paystubs","W-2s (last 2 years)"], reveal:[
+        { q:"On the job under 2 years?", opts:[{label:"Yes", needs:["Prior employer / school history; LOX for 30+ day gaps"]},{label:"No"}] },
+        { q:"OT, bonus, or commission?", opts:[
+          { label:"Yes — 2-yr history", needs:["VOE / docs to average OT-bonus-commission"] },
+          { label:"Yes — under 2 yrs", flag:"Can't use it yet — quote without it" },
+          { label:"No" },
+        ]},
+        { q:"Own part of the company / work for family?", opts:[{label:"Yes", flag:"Treat as self-employed — tax returns needed"},{label:"No"}] },
+      ]},
+      { label:"Self-employed (25%+)", needs:["Personal tax returns (2 yrs)","Business tax returns (2 yrs)","K-1s","Year-to-date P&L"], reveal:[
+        { q:"In business 2+ years?", opts:[{label:"Yes"},{label:"No", flag:"1–2 yrs may work with same-field W-2; under 1 yr → non-QM"}] },
+        { q:"Heavy write-offs?", opts:[{label:"Yes", flag:"The NET income qualifies — set expectations; bank-statement loan fallback"},{label:"No"}] },
+      ]},
+      { label:"Retired", needs:["Social Security award / 1099 (gross up non-taxable)","Pension award","Retirement account statements"] },
+      { label:"Other income", reveal:[
+        { q:"Which? (say: you don't have to disclose alimony/child support unless you want it counted)", multi:true, opts:[
+          { label:"Child support / alimony", needs:["Court order + 3-yr continuance + receipt history"] },
+          { label:"Rental", needs:["→ Other real estate (stage 8)"] },
+          { label:"Disability / VA", needs:["Award letter"] },
+          { label:"2nd job", needs:["2-year history"] },
+          { label:"Military BAH/BAS", needs:["LES (gross up allowances)"] },
+        ]},
+      ]},
+    ]},
+  ]},
+
+  { n:5, title:"Military service", ask:'"Have you or a spouse ever served?"', gold:true, items:[
+    { q:"Served (you or spouse)?", opts:[
+      { label:"Yes", needs:["COE (Certificate of Eligibility)","DD-214"], reveal:[
+        { q:"Entitlement used before?", opts:[{label:"Yes", flag:"Subsequent-use funding fee unless restored"},{label:"No / first use"}] },
+        { q:"VA disability rating 10%+?", opts:[{label:"Yes", needs:["VA disability award letter"], flag:"Funding fee WAIVED"},{label:"No"}] },
+        { q:"Surviving spouse?", opts:[{label:"Yes", flag:"Possible VA eligibility — check"},{label:"No"}] },
+      ]},
+      { label:"No" },
+    ]},
+  ]},
+
+  { n:6, title:"Assets", ask:'"Where\'s the down payment and closing money coming from?"',
+    base:["2 months' statements for each account (institution, balance, whose name)"], items:[
+    { q:"Funds coming from (pick all):", multi:true, opts:[
+      { label:"Own funds / savings", reveal:[
+        { q:"Large or irregular deposits?", opts:[{label:"Yes", needs:["Source + paper-trail each large deposit"]},{label:"No"}] },
+      ]},
+      { label:"Gift", needs:["Gift letter","Donor's ability-to-give proof","Wire/check + transfer trail"] },
+      { label:"Home sale proceeds", needs:["Estimated net sheet / CD at closing"] },
+      { label:"Sale of an asset", needs:["Bill of sale + proof of receipt of funds"] },
+      { label:"401(k) loan / withdrawal", needs:["401(k) loan terms (loan ≠ DTI debt)"] },
+      { label:"Cash on hand", flag:"Needs seasoning — address now" },
+    ]},
+    { q:"Earnest money already paid?", opts:[{label:"Yes", needs:["Proof of EMD cleared from which account"]},{label:"No"}] },
+    { q:"Reserves required after closing?", opts:[{label:"Likely (investment / multi-unit / multiple REO)", needs:["Reserve statements (2–6 mo PITIA)"]},{label:"No"}] },
+  ]},
+
+  { n:7, title:"Liabilities", ask:'"What do you pay every month?"',
+    base:["Car payments & leases (leases always count)","Credit-card balances"], items:[
+    { q:"Student loans?", opts:[{label:"Yes", needs:["Student loan statement (deferred/IBR → program payment calc)"]},{label:"No"}] },
+    { q:"Child support or alimony you PAY?", opts:[{label:"Yes", needs:["Support order + months remaining (under ~10 mo may exclude)"]},{label:"No"}] },
+    { q:"Co-signed on anyone else's loan?", opts:[{label:"Yes", needs:["12 months' proof the other party pays → may exclude"]},{label:"No"}] },
+    { q:"Anything NOT on credit?", multi:true, opts:[
+      { label:"Private / family loan", needs:["Terms of the private loan"] },
+      { label:"IRS payment plan", needs:["IRS agreement + proof of payments made"] },
+      { label:"401(k) loan", needs:["401(k) loan docs (explains paystub deduction)"] },
+    ]},
+    { q:"Paying off debts with this loan?", opts:[{label:"Yes (cash-out)", needs:["List of which debts are being paid off"]},{label:"No"}] },
+  ]},
+
+  { n:8, title:"Other real estate", ask:'"Do you own any other properties?"', gold:true, items:[
+    { q:"Own other property?", opts:[
+      { label:"No" },
+      { label:"Yes", flag:"Repeat the below for EACH property", reveal:[
+        { q:"How is it used?", opts:[
+          { label:"Rental", needs:["Schedule E (if on returns) OR lease + 75% of gross rent"] },
+          { label:"Second home", needs:["Full payment counts (no rent offset)"] },
+          { label:"Vacant / land", flag:"Carrying costs still count" },
+          { label:"Selling", needs:["Before or after this closing? contract if listed"] },
+        ]},
+        { q:"Mortgaged?", opts:[
+          { label:"Yes", needs:["Mortgage statement","Taxes + insurance (+ flood if applicable)"] },
+          { label:"No" },
+        ]},
+        { q:"HOA dues?", opts:[{label:"Yes", needs:["HOA dues amount"]},{label:"No"}] },
+      ]},
+    ]},
+  ]},
+
+  { n:9, title:"Credit", ask:'"Anything I should know before I pull credit?"',
+    base:["Credit-pull authorization (soft or hard — say which)"], items:[
+    { q:"Ever filed bankruptcy?", opts:[{label:"Yes", needs:["Chapter + discharge date (waiting-period check)"]},{label:"No"}] },
+    { q:"Foreclosure, short sale, or deed-in-lieu?", opts:[{label:"Yes", needs:["Event date (waiting-period check)"]},{label:"No"}] },
+    { q:"Late mortgage/rent in last 12 months?", opts:[{label:"Yes", needs:["Letter of explanation"]},{label:"No"}] },
+    { q:"Collections, charge-offs, judgments, or tax liens?", opts:[{label:"Yes", flag:"Judgments/liens must be paid or on a plan (medical usually ignorable)"},{label:"No"}] },
+    { q:"Disputed accounts or a credit freeze?", opts:[
+      { label:"Disputed accounts", flag:"May block AUS — resolve first" },
+      { label:"Credit frozen", flag:"Unfreeze before we pull" },
+      { label:"Neither" },
+    ]},
+  ]},
+
+  { n:10, title:"Declarations", ask:"the gotcha catcher — every “yes” gets a follow-up", items:[
+    { q:"Delinquent on any federal debt?", opts:[{label:"Yes", flag:"CAIVRS blocks govt loans — payment plan needed"},{label:"No"}] },
+    { q:"Borrowing undisclosed funds, or another mortgage app in process?", opts:[{label:"Yes", needs:["Details (cross-check Liabilities)"]},{label:"No"}] },
+    { q:"Owned property in the last 3 years?", opts:[{label:"Yes", needs:["Type & how titled (affects FTHB status)"]},{label:"No"}] },
+    { q:"Any relationship with the seller?", opts:[{label:"Yes", flag:"Non-arm's-length → added scrutiny; gift-of-equity option"},{label:"No"}] },
+    { q:"Intent to occupy as your primary?", opts:[{label:"Yes — confirmed"},{label:"No"}] },
+  ]},
+
+  { n:11, title:"Wrap-up & logistics", items:[
+    { q:"How will you hold title?", opts:[
+      { label:"Individual" }, { label:"Joint" },
+      { label:"Trust", needs:["Trust documents"] },
+      { label:"LLC", flag:"Most conforming loans won't allow LLC title" },
+    ]},
+    { q:"Anyone on title who isn't on the loan?", opts:[{label:"Yes", needs:["Their info (non-borrowing party)"]},{label:"No"}] },
+    { q:"Hard deadlines?", opts:[{label:"Yes", needs:["Target closing date & any hard deadline (lease end, lock horizon)"]},{label:"No"}] },
+    { q:"Escrow taxes & insurance, or pay yourself?", opts:[{label:"Escrow"},{label:"Waive", flag:"Waiver pricing / LTV limits apply"}] },
+    { q:"Ready to consent?", opts:[{label:"Yes", needs:["eConsent + credit authorization","HMDA demographics (ask; optional to answer)"]},{label:"Not yet"}] },
+  ]},
+];
+
+const sel = {};                 // optionKey -> true
+const flow = document.getElementById('flow');
+const needsEl = document.getElementById('needs');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+// Render one list of items (prompts/notes) under a path prefix; picks read `sel`.
+function renderItems(items, prefix) {
+  let html = '';
+  (items || []).forEach((it, i) => {
+    if (it.note) { html += `<div class="note">${esc(it.note)}</div>`; return; }
+    const pk = prefix + '.' + i;               // pick key
+    html += `<div class="prompt"><span class="q">${esc(it.q)}</span><div class="opts">`;
+    it.opts.forEach((o, j) => {
+      const key = pk + '.' + j;
+      const on = !!sel[key];
+      const flagCls = o.flag ? ' flagopt' : '';
+      html += `<button class="opt${on ? ' sel' + flagCls : ''}" data-opt data-key="${key}" data-pick="${pk}" data-multi="${it.multi ? 1 : 0}">${esc(o.label)}</button>`;
+    });
+    html += `</div>`;
+    // reveal for each selected option
+    it.opts.forEach((o, j) => {
+      const key = pk + '.' + j;
+      if (!sel[key]) return;
+      if (o.flag) html += `<div class="opt-flag"><b>Flag</b> — ${esc(o.flag)}</div>`;
+      if (o.reveal && o.reveal.length) html += `<div class="reveal${o.flag ? ' flagged' : ''}">${renderItems(o.reveal, key)}</div>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+function render() {
+  flow.innerHTML = STAGES.map(s => `
+    <section class="stage${s.gold ? ' gold' : ''}">
+      <div class="node">${s.n}</div>
+      <div class="card">
+        <h2>${esc(s.title)}${s.ask ? ` <span class="ask">${esc(s.ask)}</span>` : ''}</h2>
+        ${(s.base || []).length ? `<div class="note">Always: ${s.base.map(esc).join(' · ')}</div>` : ''}
+        ${renderItems(s.items, 'p' + s.n)}
+      </div>
+    </section>`).join('');
+  renderNeeds();
+}
+
+// Walk selected options to compile the deduped needs + flags (base needs always in).
+function compile() {
+  const needs = [], flags = [], seenN = new Set(), seenF = new Set();
+  const add = (arr, seen, val) => { const v = (val || '').trim(); if (v && !seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); arr.push(v); } };
+  STAGES.forEach(s => (s.base || []).forEach(n => add(needs, seenN, n)));
+  const walk = (items, prefix) => {
+    (items || []).forEach((it, i) => {
+      if (it.note) return;
+      const pk = prefix + '.' + i;
+      it.opts.forEach((o, j) => {
+        const key = pk + '.' + j;
+        if (!sel[key]) return;
+        (o.needs || []).forEach(n => add(needs, seenN, n));
+        if (o.flag) add(flags, seenF, o.flag);
+        if (o.reveal) walk(o.reveal, key);
+      });
+    });
+  };
+  STAGES.forEach(s => walk(s.items, 'p' + s.n));
+  return { needs, flags };
+}
+
+function renderNeeds() {
+  const { needs, flags } = compile();
+  needsEl.innerHTML = `
+    <h3>📋 Needs list <span class="needs-count">${needs.length}</span></h3>
+    ${needs.length ? `<ul>${needs.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<div class="needs-empty">Start clicking answers — every branch that applies drops the document you'll need right here.</div>`}
+    ${flags.length ? `<div class="flags"><div class="flags-h">Flags — set expectations</div><ul>${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+    <div class="needs-actions">
+      <button class="primary" id="nd-copy">Copy list</button>
+      <button id="nd-track">Track needs</button><button id="nd-print">Print</button>
+      <button id="nd-reset">Reset</button>
+    </div>`;
+  document.getElementById('nd-copy').onclick = () => {
+    const txt = 'DOCUMENT NEEDS LIST — Mortgage Suite\n\n' + needs.map(n => '• ' + n).join('\n') +
+      (flags.length ? '\n\nFLAGS:\n' + flags.map(f => '⚑ ' + f).join('\n') : '');
+    navigator.clipboard.writeText(txt).then(() => { const b = document.getElementById('nd-copy'); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy list', 1400); });
+  };
+  document.getElementById('nd-track').onclick=()=>{
+    if(!needs.length)return alert('Choose answers to build a needs list first.');
+    if(!confirm('Add these needs to this tab’s existing conditions? Confirm the file is the same.'))return;
+    const key='mt60.conditions';
+    const current=JSON.parse(sessionStorage.getItem(key)||'[]');
+    for(const text of needs)if(!current.some(r=>r.text===text))current.push({text,due:'',status:'Open'});
+    sessionStorage.setItem(key,JSON.stringify(current));
+    location.assign('document-review.html');
+  };
+  document.getElementById('nd-print').onclick = () => window.print();
+  document.getElementById('nd-reset').onclick = () => { for (const k in sel) delete sel[k]; render(); };
+}
+
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-opt]');
+  if (!b) return;
+  const key = b.dataset.key, pick = b.dataset.pick, multi = b.dataset.multi === '1';
+  if (multi) { sel[key] = !sel[key]; }
+  else {
+    const wasOn = sel[key];
+    // clear all siblings in this single-select pick, then set this one (toggle off if re-clicked)
+    Object.keys(sel).forEach(k => { if (k.startsWith(pick + '.') && k.split('.').length === pick.split('.').length + 1) delete sel[k]; });
+    if (!wasOn) sel[key] = true;
+  }
+  render();
+});
+
+render();
+</script>
+
+
+</body></html>

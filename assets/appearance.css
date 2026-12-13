@@ -1,0 +1,56 @@
+/* Screen-only palette overrides leave printed forms unchanged. */
+@media screen {
+[data-ms-tone=blue],.sw-blue{--ms-bg:#0a2450;--ms-panel:#10336b;--ms-high:#16468d;--ms-field:#092859;--ms-edge:#3869ad;--ms-accent:#92d5ff;--ms-action:#095bc7;--ms-muted:#c1dcff}
+[data-ms-tone=navy],.sw-navy{--ms-bg:#040c1d;--ms-panel:#0a1931;--ms-high:#102649;--ms-field:#071630;--ms-edge:#284873;--ms-accent:#76b8ff;--ms-action:#1e57c0;--ms-muted:#abc2e4}
+[data-ms-tone=oled],.sw-oled{--ms-bg:#000;--ms-panel:#000;--ms-high:#080e18;--ms-field:#03070e;--ms-edge:#273749;--ms-accent:#57bdff;--ms-action:#0a5eb9;--ms-muted:#b4c6d9}
+html[data-ms-tone][data-ms-tone]{
+ color-scheme:dark;--mt-bg:var(--ms-bg);--mt-bar:var(--ms-panel);--mt-bar-solid:var(--ms-panel);--mt-surface:var(--ms-panel);--mt-surface-2:var(--ms-high);--mt-surface-3:var(--ms-high);--mt-line:var(--ms-edge);--mt-line-2:var(--ms-edge);--mt-input:var(--ms-field);--mt-input-line:var(--ms-edge);--mt-input-focus:var(--ms-accent);--mt-text:#e5efff;--mt-muted:var(--ms-muted);--mt-strong:#fff;--mt-accent:var(--ms-accent);
+ --bg:var(--ms-bg);--panel:var(--ms-panel);--surface:var(--ms-panel);--surface2:var(--ms-high);--ink:#edf5ff;--mute:var(--ms-muted);--muted:var(--ms-muted);--line:var(--ms-edge);--nav:var(--ms-panel);--acc:var(--ms-accent)
+}
+html[data-ms-tone] body{background:var(--ms-bg)!important;color:#edf5ff}
+html[data-ms-tone] body #quote57{--bg:var(--ms-bg);--panel:var(--ms-panel);--panel2:var(--ms-high);--line:var(--ms-edge);--line2:var(--ms-edge);--in:var(--ms-field);--accent:var(--ms-accent);--accent2:var(--ms-action);--calc:var(--ms-high);--muted:var(--ms-muted)}
+html[data-ms-tone][data-ms-tone] body :is(.appbar,.tabbar,.toolbar,#shellbar,#mtgcalcPageNav,.status-strip,.card-body,.card){background:var(--ms-panel)!important;color:#edf5ff!important;border-color:var(--ms-edge)!important}
+html[data-ms-tone] body:not(.statement-look) :is(.card-top,.block-head,.matrix th,.stat,.kpi:not(.lead)){background:var(--ms-high)!important;border-color:var(--ms-edge)!important;color:#edf5ff!important}
+html[data-ms-tone] body #panel-w2 :is(.block,.matrix,.block-body){background:var(--ms-panel)!important;border-color:var(--ms-edge)!important}
+html[data-ms-tone] body #panel-w2 .matrix tbody tr:not(:has([id$="-ta12"])) td{background:var(--ms-panel)!important;border-color:var(--ms-edge)!important}
+html[data-ms-tone] body #panel-w2 .matrix .calc-cell{background:var(--ms-high)!important;color:var(--ms-accent)!important;border-color:var(--ms-edge)!important}
+html[data-ms-tone] body :is(.toolbar,.appbar,.panel,.card,#quote57) :is(input.cell-input,select,.tb-field input,input[inputmode=decimal]):not(:focus):not(:disabled):not([readonly]){background:var(--ms-field)!important;border-color:var(--ms-edge)!important;color:#f5f8ff!important}
+html[data-ms-tone] body #tabbar .tab.active,html[data-ms-tone] body #mtgcalcPageNav a[aria-current=page]{background:var(--ms-high)!important;color:var(--ms-accent)!important;border-color:var(--ms-accent)!important}
+html[data-ms-tone] body #tabbar .tab:not(.active){color:var(--ms-muted)!important;opacity:.9}
+html[data-ms-tone] body :is(.btn.btn-primary,#icView [aria-pressed=true],#q57view [aria-pressed=true]){background:var(--ms-action)!important;border-color:var(--ms-edge)!important;color:white!important}
+html[data-ms-tone] body #panel-w2 :is(.cf label,.er label,.rowlabel,.block-head h3,.doc-name){color:#e2edff!important}
+html[data-ms-tone] body.statement-look #panel-w2 .matrix tr:has([id$="-ta12"]) td{color:#0a3453!important}
+html[data-ms-tone] .ms-home :is(aside,section,article){background:var(--ms-panel);color:#f4f8ff;border-color:var(--ms-edge);box-shadow:none}
+html[data-ms-tone] .ms-home aside{border-right:1px solid var(--ms-edge)}
+html[data-ms-tone] .ms-home :is(span,small,label,#categories button,#pins span,aside h3,aside a,kbd){color:var(--ms-muted)}
+html[data-ms-tone] .ms-home :is(input,select,button,#reset){background:var(--ms-field);color:white;border-color:var(--ms-edge)}
+html[data-ms-tone] .ms-home :is([aria-current],#categories [aria-pressed=true],#add,aside a:hover,#baseline){background:var(--ms-action);color:#fff}
+html[data-ms-tone] .ms-home .result{background:linear-gradient(130deg,var(--ms-high),var(--ms-panel));color:#dcedff;border:1px solid var(--ms-edge);border-radius:14px}
+html[data-ms-tone=oled] .ms-home .result{background:#000}
+html[data-ms-tone] .ms-home :is(output,article [aria-pressed=true]){color:var(--ms-accent)}
+html[data-ms-tone] .ms-home input:invalid{border-color:#fd7878}
+html[data-ms-tone] .ms-home .pair{border-color:var(--ms-edge)}
+html[data-ms-tone] .ms-home article:hover{border-color:var(--ms-accent)}
+#msAppearance{font:600 13px system-ui;display:inline-flex;align-items:center;gap:7px;border:1px solid #54719c;border-radius:8px;background:var(--ms-high,#102644);padding:7px 10px;color:white;cursor:pointer}
+#msAppearance::before{content:'';width:12px;height:12px;border-radius:50%;background:linear-gradient(120deg,#2784ff 50%,#000 50%);border:1px solid #9acfff}
+.ms-home header{flex-wrap:wrap}
+.ms-home #msAppearance{margin-left:auto}
+#msPicker{border:1px solid #395982;background:#091426;color:white;padding:20px;width:min(520px,94vw);border-radius:16px;box-shadow:0 15px 50px #0007;font:14px/1.5 system-ui}
+#msPicker::backdrop{background:#01071488}
+#msPicker h2{color:#fff;font:bold 20px system-ui;margin:0 0 15px}
+#msPicker p{color:#b6cce8;margin:14px 0 8px}
+#msPicker div{display:flex;gap:8px;flex-wrap:wrap}
+#msPicker button{cursor:pointer;font:600 13px system-ui;flex:1;padding:12px 6px;background:#14223b;border:1px solid #354964;border-radius:8px;color:#eaf3ff;min-width:78px}
+#msPicker button[aria-pressed=true]{outline:2px solid #6cbcff;outline-offset:1px}
+#msPicker i{display:block;height:38px;border:1px solid var(--ms-edge);border-radius:6px;background:linear-gradient(115deg,var(--ms-bg) 40%,var(--ms-high) 40% 76%,var(--ms-action) 76%);margin-bottom:8px}
+#msPicker .actions{margin-top:22px}
+#msPicker .actions button:last-child{background:#2061ce}
+@media(min-width:900px){
+html.ms-compact body #panel-w2 .emprec{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+html.ms-compact body #panel-w2 .emprec .er{grid-column:auto!important}
+html.ms-compact body #panel-w2 .matrix :is(td,th){padding:2px 5px!important}
+html.ms-compact body #panel-w2 .matrix :is(input,.calc-cell){min-height:23px!important;height:23px!important;padding:2px 5px!important}
+html.ms-compact body #panel-w2 .card-body{padding:10px!important}
+}
+}
+@media print{#msAppearance,#msPicker{display:none!important}}

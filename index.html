@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace · Mortgage Suite</title>
+<script>if(location.search || location.hash)location.replace('quick.html'+location.search+location.hash)</script>
+<link rel="stylesheet" href="assets/workspace.css">
+
+<link rel="stylesheet" href="assets/appearance.css"><script src="assets/appearance.js"></script>
+<link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script><script defer src="assets/workspace.js"></script>
+</head>
+<body class="ms-home">
+<aside>
+<strong><svg viewBox="0 0 36 36" width="33" aria-hidden="true"><path fill="#72edc4" d="M1 14 18 1l17 13v20H23V19l-5-4-5 4v15H1z"/></svg>Mortgage Suite</strong>
+<nav>
+<a href="index.html" aria-current="page">Workspace</a>
+<a href="quick.html">Quick quote</a>
+<a href="income-calculator.html">Income calculator</a>
+<a href="loan-suite-quote.html">Loan suite</a>
+<a href="doc-organizer.html">Document organizer</a>
+<a href="full-suite.html">Full suite</a>
+</nav>
+<h3>Pinned tools</h3><div id="pins"></div>
+<footer><a href="pages.html">All pages ↗</a><small>Mortgage Suite &nbsp; / &nbsp; 60.0</small></footer>
+</aside>
+<main>
+<header><div><h1>Workspace</h1><span>Start a calculation or pick up a tool.</span></div>
+<button type="button" id="msAppearance" aria-haspopup="dialog">Themes</button><button id="find">Find a tool <kbd>/</kbd></button></header>
+<section>
+<div class="editor">
+<div class="row"><h2>Income snapshot</h2><button id="reset">Clear</button></div>
+<div id="jobs"></div>
+<button id="add">＋ Add income</button>
+<div class="pair">
+<label>Monthly housing ($)<input id="housing" type="number" min="0" placeholder="0" step="any"></label>
+<label>Other monthly debt ($)<input id="debt" type="number" min="0" placeholder="0" step="any"></label>
+</div>
+<small>Gross pay estimate only. Entries stay in this tab and clear on reload.</small>
+</div>
+<div class="result">
+<svg viewBox="0 0 340 150" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="230" cy="57" r="44"/><path d="M0 145h340M12 145V91l50-37 52 37v54M26 145V98l36-27 38 27v47M75 145V110H52v35m40-65 85-65 87 65v65M111 145V83l66-50 68 50v62M150 145V91h54v54m-27 0V91m-27 24h54m60-33h64v63m-51 0v-45h39v45m-39-32h39m-39 14h39"/></svg>
+<h3>Gross monthly income</h3><output id="total">—</output>
+<div class="stats"><div>Annual gross<b id="year"></b></div><div>Total DTI<b id="ratio"></b></div></div>
+<div id="change"></div>
+<div class="row"><button id="baseline">Set baseline</button><button id="copy">Copy figures</button></div>
+</div>
+</section>
+<div class="row library"><h2>Tool library</h2><input id="filter" type="search" aria-label="Filter tools" placeholder="Search tools and topics"></div>
+<div id="categories"></div><div id="tools"></div>
+</main>
+<template id="job"><div class="job">
+<label>Pay frequency<select><option value="1">Annual</option><option value="52h">Hourly</option><option value="52">Weekly</option><option value="26">Biweekly</option><option value="24">Twice monthly</option><option value="12">Monthly</option></select></label>
+<label>Gross pay ($)<input type="number" min="0" step="any" placeholder="0"></label>
+<label hidden>Hours/week<input type="number" min="0" max="168" value="40" step="any"></label>
+<button aria-label="Remove income">×</button>
+</div></template>
+</body></html>

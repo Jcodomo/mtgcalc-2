@@ -1,0 +1,29 @@
+#suiteNav{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#102b32;padding:10px;font:600 12px system-ui;border-radius:9px;flex-wrap:wrap}
+#suiteNav a{color:white;text-decoration:none}
+#suiteNav a:hover{text-decoration:underline}
+#suiteNav button{background:#99efcf;color:#102b32;padding:7px;border:none;border-radius:6px;cursor:pointer}
+@media screen and (max-width:850px){
+ body{display:block;height:auto;overflow:auto}
+ .editor-panel,.preview-workspace{width:100%;height:auto;max-width:100%}
+ .editor-scroll{overflow:visible}
+ .preview-area{height:85vh;overflow:auto}
+ .preview-toolbar,.zoom-controls{flex-wrap:wrap;height:auto}
+}
+@media print{
+ body::after{content:"DRAFT · FOR REVIEW ONLY";position:fixed;left:12%;top:43%;font:bold 36pt Arial;transform:rotate(-30deg);color:rgba(80,80,80,.24);z-index:2147483647;pointer-events:none}
+}
+@media screen{
+ .editor-panel{--border-subtle:#cfdfe0;--text-main:#122e35}
+ .editor-panel .btn-primary,.editor-panel .btn-accent{background:#076c60;color:white}
+ .editor-panel :is(input,textarea,select):focus-visible{outline:2px solid #087c69;outline-offset:1px}
+ .editor-panel [aria-invalid=true]{border-color:#b42318!important;background:#fff3f1!important}
+ #import_status{position:fixed;bottom:16px;left:16px;width:min(425px,90vw);z-index:10000;padding:12px 16px;background:white;border-radius:10px;box-shadow:0 5px 25px #102b3233;pointer-events:none}
+ .editor-header h1{color:#123c42}
+ .editor-sticky-top button{min-height:32px}
+}
+@media screen and (max-width:850px){
+ .editor-panel :is(input,select,textarea){font-size:16px!important;min-width:0;max-width:100%}
+ .editor-panel button{min-height:38px}
+ .editor-panel .toolbar-sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .editor-panel .toolbar-sub button{padding:6px}
+}

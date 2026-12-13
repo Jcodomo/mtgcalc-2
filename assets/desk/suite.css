@@ -1,0 +1,24 @@
+@media screen{
+html body #deskNav{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:12px max(14px,3vw);background:var(--ms-panel,#081932);border-bottom:1px solid var(--ms-edge,#274565);font:600 13px system-ui;color:#fff}
+#deskNav a{padding:9px 10px;color:#c7dcfb;border-radius:7px;text-decoration:none;white-space:nowrap}
+#deskNav a:first-child{margin-right:auto;font-size:16px;color:#fff}
+#deskNav a:hover,#deskNav a[aria-current]{background:var(--ms-action,#155cc4);color:white}
+body #deskNav~.wrap .top a{display:none}
+html[data-ms-tone] body{--surface:var(--ms-panel);--surface2:var(--ms-high);--brand:var(--ms-accent);--line:var(--ms-edge);--ink:#e9f4ff;--muted:var(--ms-muted)}
+body .wrap{max-width:1150px}
+body .card{overflow-x:auto}
+body :is(button,input,select,textarea,a):focus-visible{outline:2px solid #63b8ff;outline-offset:2px}
+#conditionRows li{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+#conditionRows span{flex:1;min-width:150px;overflow-wrap:anywhere}
+#conditionRows select{width:auto}
+#conditionRows{padding:0}
+#conditionRows [data-done=true] span{color:var(--muted);text-decoration:line-through}
+@media(max-width:760px){
+html body #deskNav{flex-wrap:nowrap;overflow:auto}
+body .wrap{padding:12px}
+body .row{flex-wrap:wrap}
+body .row>*{min-width:120px}
+body .wrap input,body .wrap select{font-size:16px}
+}
+}
+@media print{#deskNav,.noprint{display:none!important}}

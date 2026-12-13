@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by tools/guidelines-sync.mjs from Guideline Lookup (github.com/Jcodomo/guideline-lookup). Edit the app there, then re-run the tool. -->
+<head>
+<meta charset="UTF-8"><script id="mt-fast-format">/* 57.40 fast formatting (tools/fast-format.js, tools/polish-pages.py) */(function () { try { if (window.__mtFastFormat || typeof Intl !== 'object' || typeof Map !== 'function' || !Object.getPrototypeOf) return; window.__mtFastFormat = 1; var OP = Object.prototype, J = JSON.stringify; /* a cache key for a string (or absent) locale and plain options; null = not cacheable, use the browser's method */ function key(l, o) { if (l !== undefined && typeof l !== 'string') return null; var k = (l === undefined ? '~' : J(l)) + '|'; if (o === undefined) return k; if (o === null || typeof o !== 'object' || Object.getPrototypeOf(o) !== OP) return null; for (var p in o) { var v = o[p], t = typeof v; if (t === 'string') k += J(p) + ':' + J(v) + ','; else if (t === 'boolean' || (t === 'number' && isFinite(v))) k += J(p) + ':' + t.charAt(0) + v + ','; else if (v !== undefined) return null; } return k; } var nOrig = Number.prototype.toLocaleString, NC = new Map(); Number.prototype.toLocaleString = function toLocaleString(l, o) { var x = this; if (typeof x !== 'number') { if (!(x instanceof Number)) return nOrig.apply(this, arguments); x = Number.prototype.valueOf.call(x); } var k = key(l, o); if (k === null) return nOrig.apply(this, arguments); var f = NC.get(k); if (!f) { try { f = new Intl.NumberFormat(l, o); } catch (e) { return nOrig.apply(this, arguments); } if (NC.size < 300) NC.set(k, f); } return f.format(x); }; /* dates: only calls with an options object. The fields each method fills in when none of its own are given (ECMA-402 CreateDateTimeFormat: toLocaleDateString needs a date field, toLocaleTimeString a time field, toLocaleString either) */ var DATE = ['weekday', 'year', 'month', 'day'], TIME = ['dayPeriod', 'hour', 'minute', 'second', 'fractionalSecondDigits']; var DDEF = { year: 'numeric', month: 'numeric', day: 'numeric' }, TDEF = { hour: 'numeric', minute: 'numeric', second: 'numeric' }; function has(o, list) { for (var i = 0; i < list.length; i++) if (o[list[i]] !== undefined) return true; return false; } function dwrap(name, needDate, needTime, defs, refuse) { var orig = Date.prototype[name], C = new Map(); if (typeof orig !== 'function') return; Date.prototype[name] = function (l, o) { if (o === undefined || !(this instanceof Date) || (o && o[refuse] !== undefined)) return orig.apply(this, arguments); var t = Date.prototype.getTime.call(this); if (t !== t) return orig.apply(this, arguments); var k = key(l, o); if (k === null) return orig.apply(this, arguments); var f = C.get(k); if (!f) { var opts = {}, p; for (p in o) opts[p] = o[p]; var given = o.dateStyle !== undefined || o.timeStyle !== undefined || (needDate && has(o, DATE)) || (needTime && has(o, TIME)); if (!given) for (var i = 0; i < defs.length; i++) for (p in defs[i]) opts[p] = defs[i][p]; try { f = new Intl.DateTimeFormat(l, opts); } catch (e) { return orig.apply(this, arguments); } if (C.size < 120) C.set(k, f); } return f.format(t); }; } dwrap('toLocaleDateString', true, false, [DDEF], 'timeStyle'); dwrap('toLocaleTimeString', false, true, [TDEF], 'dateStyle'); dwrap('toLocaleString', true, true, [DDEF, TDEF], '\u0000'); } catch (e) { /* formatting stays the browser's own */ } })();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="assets/mt-motion.css?v=57.31">
+<title>Guidelines · Mortgage Suite</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233d84e6'/%3E%3Ccircle cx='14' cy='14' r='6' stroke='white' stroke-width='2.5' fill='none'/%3E%3Cpath d='M19 19 L25 25' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>!function(){try{var t=localStorage.getItem("gl-theme");"light"!==t&&"dark"!==t||(document.documentElement.dataset.theme=t)}catch(e){}}();</script>
+<style>
+/* Look matches Mortgage Suite (navy bar, slate canvas, white cards, blue accent, pale-yellow inputs) - standalone copy of the tokens */
+:root{
+  --bar:linear-gradient(135deg,#12263f,#1b3a5f); --bar-line:#26405f;
+  --bg:#f4f6fa; --surface:#fff; --surface-2:#f8fafd; --surface-3:#eef2f8;
+  --line:#dde3ec; --line-2:#c9d3e2; --text:#344054; --strong:#101828; --muted:#667085;
+  --accent:#1e40af; --accent-soft:#e4eefb; --accent-text:#17436f;
+  --input:#fffbea; --input-line:#e3d6a8; --input-focus:#c99a1e;
+  --calc:#eef4fd; --calc-line:#cfe0f5; --good:#059669; --bad:#e11d48; --warn:#b45309;
+  --radius:12px; --shadow:0 1px 3px 0 rgba(15,23,42,.10),0 1px 2px -1px rgba(15,23,42,.06);
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --c-fannie:#1d4ed8; --c-freddie:#047857; --c-fha:#b45309; --c-va:#6d28d9; --c-other:#475569; --mark:#fde68a;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d1726; --surface:#15233a; --surface-2:#1a2a44; --surface-3:#1f3150; --line:#26384f; --line-2:#33496a;
+  --text:#c9d6e8; --strong:#eef3fb; --muted:#93a6c1; --accent:#6ea8ff; --accent-soft:#1d3358; --accent-text:#cfe1ff;
+  --input:#2a2615; --input-line:#5a4d23; --calc:#1a2c4a; --calc-line:#2b4670; --mark:#6b5a12;
+  --c-fannie:#6ea8ff; --c-freddie:#34d399; --c-fha:#fbbf24; --c-va:#c4b5fd; --c-other:#94a3b8;}}
+:root[data-theme=dark]{
+  --bg:#0d1726; --surface:#15233a; --surface-2:#1a2a44; --surface-3:#1f3150; --line:#26384f; --line-2:#33496a;
+  --text:#c9d6e8; --strong:#eef3fb; --muted:#93a6c1; --accent:#6ea8ff; --accent-soft:#1d3358; --accent-text:#cfe1ff;
+  --input:#2a2615; --input-line:#5a4d23; --calc:#1a2c4a; --calc-line:#2b4670; --mark:#6b5a12;
+  --c-fannie:#6ea8ff; --c-freddie:#34d399; --c-fha:#fbbf24; --c-va:#c4b5fd; --c-other:#94a3b8;}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font);min-height:100vh}
+header{background:var(--bar);border-bottom:1px solid var(--bar-line);color:#fff;padding:12px clamp(14px,3vw,32px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em;font-size:14px;text-transform:uppercase}
+.brand svg{width:22px;height:22px}
+.sub{color:#b9c8dc;font-size:12.5px}
+.spacer{flex:1}
+header button,header a.hb{appearance:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 13px;font:600 12.5px var(--font);cursor:pointer;text-decoration:none}
+header button:hover{background:rgba(255,255,255,.18)}
+main{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.bar{padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{position:relative;flex:1;min-width:260px}
+#q{width:100%;font:500 17px var(--font);padding:12px 44px 12px 14px;background:var(--input);border:1px solid var(--input-line);color:var(--strong);border-radius:9px}
+#q:focus{outline:2px solid var(--input-focus);outline-offset:0}
+#clr{position:absolute;right:8px;top:8px;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;display:none;line-height:1;padding:4px 8px}
+#ac{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.22);z-index:30;display:none;overflow:hidden;max-height:420px;overflow-y:auto}
+#ac .grp{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:7px 12px 3px;background:var(--surface-2)}
+#ac .it{padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line)}
+#ac .it:first-child{border-top:0}
+#ac .it.on,#ac .it:hover{background:var(--accent-soft)}
+#ac .it .k{flex:1;color:var(--strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ac .it .m{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.seg{display:inline-flex;background:var(--surface-3);border-radius:10px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font);padding:7px 11px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.chip{appearance:none;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font:600 12.5px var(--font);cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meta{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{padding:14px}
+.ans{background:var(--calc);border:1px solid var(--calc-line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.ans h3{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-text)}
+.ans p{margin:6px 0;color:var(--strong)}
+.res{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--surface);cursor:pointer}
+.res:hover,.res.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.res h4{margin:4px 0;font-size:15px;color:var(--strong);line-height:1.3}
+.res .sn{font-size:13.5px;color:var(--text);margin:4px 0 8px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.updbox{border:1px solid var(--line,#8884);border-radius:10px;padding:10px 14px}.updbox.due{border-color:#d97706;background:rgba(217,119,6,.08)}.updl{margin:6px 0 0;padding-left:18px;font-size:13px}.updl li{margin:3px 0}.updres{margin-top:10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}#stats .due{color:#d97706}
+.chg{font:700 11px var(--font);color:var(--accent);margin-left:8px;white-space:nowrap}
+.chgl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.chgi{display:grid;grid-template-columns:92px 104px 1fr;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;font-size:13px;color:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}.chgi:hover{border-color:var(--accent,#4a7bd0)}.chgi .badge{justify-self:start}.chgd{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.chgt{min-width:0}
+@media(max-width:560px){.chgi{grid-template-columns:auto 1fr}.chgt{grid-column:1/-1}}
+.b-Fannie{color:var(--c-fannie)}.b-Freddie{color:var(--c-freddie)}.b-FHA{color:var(--c-fha)}.b-VA{color:var(--c-va)}.b-Other{color:var(--c-other)}
+.sec{font:600 12px ui-monospace,Consolas,monospace;color:var(--muted);margin-left:6px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line-2);background:var(--surface-2);color:var(--accent-text);border-radius:8px;padding:5px 10px;font:600 12.5px var(--font);cursor:pointer;text-decoration:none;display:inline-flex;gap:5px;align-items:center}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+#reader{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+#reader .hd{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+#reader h2{margin:4px 0 8px;font-size:17px;color:var(--strong);line-height:1.3}
+#rbody{padding:14px;overflow-y:auto;white-space:pre-wrap;font-size:14px;line-height:1.6}
+@keyframes gl-in{from{opacity:0}}
+#reader .hd,#rbody,#webp,#aip,#ac,dialog[open]{animation:gl-in .18s ease-out}
+@media(prefers-reduced-motion:reduce){#reader .hd,#rbody,#webp,#aip,#ac,dialog[open]{animation:none}}
+dialog .keep{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;color:var(--text)}
+.empty{color:var(--muted);text-align:center;padding:40px 16px}
+.web a.btn{margin:0 6px 6px 0}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#3a2a14;border-color:#6b4a1e;color:#fcd9a8}}
+:root[data-theme=dark] .warn{background:#3a2a14;border-color:#6b4a1e;color:#fcd9a8}
+dialog{border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--text);padding:0;max-width:520px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(8,15,28,.55)}
+dialog .in{padding:18px}
+dialog h3{margin:0 0 10px;color:var(--strong)}
+dialog label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+dialog input[type=password],dialog input[type=text],dialog select{width:100%;padding:9px 10px;background:var(--input);border:1px solid var(--input-line);color:var(--strong);border-radius:8px;font:14px var(--font)}
+.aiout{white-space:pre-wrap;font-size:14px;color:var(--strong)}
+.aiout a{color:var(--accent)}
+.tok{font-size:12px;color:var(--muted)}
+.skel{height:10px;background:var(--surface-3);border-radius:6px;margin:8px 0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.cmpc{min-width:0}.cmpc .res{margin:6px 0 0}.cmpc .act{gap:6px}
+.find{display:flex;gap:8px;align-items:center;margin-top:8px}.find input{flex:1;padding:6px 9px;border:1px solid var(--input-line);background:var(--input);color:var(--strong);border-radius:7px;font:13px var(--font)}
+mark.fm{background:var(--mark)}mark.fm.on{outline:2px solid var(--accent);outline-offset:1px}
+.rel{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:4px;max-height:34%;overflow:auto}.rel a{color:var(--accent-text);text-decoration:none;font-size:13px}.rel a:hover{text-decoration:underline}
+.topics{display:flex;gap:6px;flex-wrap:wrap}.faql{display:flex;flex-wrap:wrap;gap:6px}.faqb{font:inherit;font-size:13px;text-align:left;cursor:pointer;background:var(--surface-2);color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.faqb:hover{border-color:var(--accent,#4a7bd0)}.faqd{margin-top:10px}.faqd summary{cursor:pointer;font-size:13px;margin-bottom:8px}.faqn{margin:0 0 8px}.chip.tp{font-weight:600}.star.on{color:#d4a017}.tips{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;line-height:1.9}
+#mic{position:absolute;right:38px;top:8px;border:0;background:transparent;font-size:17px;cursor:pointer;padding:4px 6px;opacity:.75}#mic.on{opacity:1;filter:drop-shadow(0 0 4px var(--bad))}
+.res:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sw:has(#mic) #q{padding-right:76px}
+kbd{font:600 11px ui-monospace,Consolas,monospace;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface-2)}
+</style>
+<link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="7" fill="#3d84e6"/><circle cx="14" cy="14" r="6" stroke="#fff" stroke-width="2.5"/><path d="M19 19 L25 25" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>Guideline Lookup</div>
+  <span class="sub">Fannie Mae &middot; Freddie Mac &middot; FHA &middot; VA &middot; searched on this computer, nothing is sent</span>
+  <span class="spacer"></span>
+  <button id="bSet" title="AI and web settings">Settings</button>
+  <button id="bTheme" title="Toggle light / dark">Theme</button>
+</header>
+<main>
+  <div class="card bar">
+    <div class="row">
+      <div class="sw">
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search guidelines: topic, question or section code (e.g. self-employed 2 years, B3-3.4-01, second FHA loan)" aria-label="Search">
+        <button id="clr" aria-label="Clear">&times;</button>
+        <div id="ac" role="listbox"></div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lbl">Search in</span>
+      <button class="chip on" data-ag="Fannie">Fannie Mae</button>
+      <button class="chip on" data-ag="Freddie">Freddie Mac</button>
+      <button class="chip on" data-ag="FHA">FHA</button>
+      <button class="chip on" data-ag="VA">VA</button>
+      <button class="chip on" data-ag="Other">Other (CFPB, FHFA, USDA)</button>
+      <span class="spacer"></span>
+      <span class="lbl">Mode</span>
+      <span class="seg" id="mode">
+        <button data-m="local" class="on" title="Search only the built-in guide copies. No network, no tokens.">Local &middot; free</button>
+        <button data-m="web" title="Local results plus one-click web searches on the official sites. No tokens.">+ Web &middot; free</button>
+        <button data-m="ai" title="Local results plus an AI answer. Uses tokens only when you click Ask AI.">+ AI &middot; tokens</button>
+      </span>
+    </div>
+    <div class="row meta" id="stats"></div>
+  </div>
+
+  <div id="warn"></div>
+  <div class="grid">
+    <section>
+      <div id="webp" class="card panel web" style="display:none;margin-bottom:12px"></div>
+      <div id="aip" class="card panel" style="display:none;margin-bottom:12px"></div>
+      <div class="card panel" id="results"><div class="empty">Type to search. Press <kbd>/</kbd> to focus the search box.</div></div>
+    </section>
+    <aside id="reader" class="card">
+      <div class="hd"><span class="lbl">Reader</span><div class="meta">Pick a result to read the guide text here.</div></div>
+      <div id="rbody" class="empty">Nothing open yet.</div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="dlg"><div class="in">
+  <h3>Settings</h3>
+  <p class="meta">Local search never uses tokens. These settings only matter if you use <b>AI &middot; tokens</b> mode.</p>
+  <label>Anthropic API key</label>
+  <input id="sKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+  <label class="keep"><input type="checkbox" id="sKeep"> Remember the key on this computer</label>
+  <label>Model</label>
+  <select id="sModel">
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest, fast)</option>
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (better reasoning)</option>
+    <option value="claude-opus-5-5">Claude Opus 5.5 (most capable, highest cost)</option>
+  </select>
+  <label>When may AI run?</label>
+  <select id="sAuto">
+    <option value="click">Only when I click Ask AI (recommended)</option>
+    <option value="auto">Automatically if local search finds nothing useful</option>
+  </select>
+  <label>Let Claude search the web too</label>
+  <select id="sWeb"><option value="0">No: answer from the local excerpts only (fewer tokens)</option><option value="1">Yes: allow web search (more tokens)</option></select>
+  <label>Max answer length (tokens)</label>
+  <input id="sMax" type="text" value="700">
+  <label class="keep"><input type="checkbox" id="sMini"> Smarter meaning search with the MiniLM language model (a 23 MB download, once; it runs on this computer and your searches are not sent anywhere)</label>
+  <div class="act" style="margin-top:16px"><button class="btn pri" id="sSave">Save</button><button class="btn" id="sClose">Close</button></div>
+  <p class="note">The key is kept only while this tab is open, unless you tick Remember (then it stays in this browser's storage). It is sent only to api.anthropic.com. Do not tick Remember on a shared computer.</p>
+</div></dialog>
+
+<script src="assets/guidelines/fannie.js?v=2026-11-22"></script>
+<script src="assets/guidelines/freddie.js?v=2026-11-22"></script>
+<script src="assets/guidelines/changes.js?v=2026-11-22"></script>
+<script src="assets/guidelines/fha.js?v=2026-11-22"></script>
+<script src="assets/guidelines/curated.js?v=2026-11-22"></script>
+<script src="assets/guidelines/updates.js?v=2026-12-08"></script>
+<script>
+"use strict";
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const GLD=(window.GL&&window.GL.docs)||[]; const META=(window.GL&&window.GL.meta)||{};
+const STOP=new Set("a an and are as at be by for from how i in is it of on or the to what when which who with do does can my me we you your this that there their they if not no".split(" "));
+const SYN={crypto:["virtual currency","cryptocurrency"],bitcoin:["virtual currency","cryptocurrency"],cryptocurrency:["virtual currency"],dti:["debt-to-income","debt to income"],ot:["overtime"],voe:["verification of employment"],wvoe:["written verification of employment","verification of employment"],se:["self-employed","self employed"],"self-employed":["self employed","self-employment","self employment","business income","schedule c"],"1099":["self-employed","independent contractor"],gift:["gifts","donor"],gifts:["gift"],pmi:["mortgage insurance"],mip:["mortgage insurance premium"],coe:["certificate of eligibility"],irrrl:["streamline","interest rate reduction"],adu:["accessory dwelling unit"],mh:["manufactured housing","manufactured home"],"double-wide":["manufactured"],doublewide:["manufactured"],bk:["bankruptcy"],fc:["foreclosure"],ltv:["loan-to-value","loan to value"],cltv:["combined loan-to-value"],reo:["real estate owned"],hoa:["homeowners association"],condo:["condominium"],"203k":["203(k)","rehabilitation","renovation"],buydown:["temporary buydown"],aus:["automated underwriting","du","lpa","total scorecard"],"non-occupant":["nonoccupant","non occupant"],coborrower:["co-borrower"],"co-borrower":["coborrower"],"split":["remaining entitlement"],entitlement:["guaranty"],"chipping":["peeling","flaking","defective paint"],paint:["lead-based paint"],rent:["rental income"],student:["student loan"],collections:["collection accounts"],residual:["residual income"],seasoning:["seasoned"],"cash-out":["cash out"],"second home":["second residence"],reserves:["reserve"],future:["employment offer","delayed start"],depletion:["asset depletion","assets as income"]};
+/* phrase intents: common questions mapped to the wording the guides actually use (boosts, never filters) */
+const PHR=[
+ [/second\s+(fha|home)|another\s+fha|two\s+fha|more\s+than\s+one\s+fha|multiple\s+fha/,["more than one mortgage","fha-insured mortgages","principal residence","relocation","increase in family size","vacating","non-occupant"]],
+ [/split\s+entitlement|remaining\s+entitlement|partial\s+entitlement/,["entitlement","guaranty","county loan limit","second tier"]],
+ [/large\s+deposit|undisclosed\s+deposit|source\s+of\s+funds|sourcing/,["large deposits","source of funds","bank statements","deposit","documentation of assets"]],
+ [/asset(s)?\s+(as|for)\s+income|asset\s+depletion|assets?\s+qualifying/,["asset depletion","employment-related assets","retirement accounts","distribution","qualifying income"]],
+ [/future\s+(employment|income)|delayed\s+start|job\s+offer|offer\s+letter/,["employment offers or contracts","delayed start","offer letter","start date"]],
+ [/self[\s-]*employ|1099|schedule\s+c|business\s+income/,["self-employed borrower","business tax returns","two years","cash flow analysis","form 1084","profit and loss"]],
+ [/manufactured|double[\s-]*wide|mobile\s+home/,["manufactured housing","permanent foundation","hud data plate","hud tag","certificate of occupancy"]],
+ [/chipping|peeling|flaking|defective\s+paint|lead[\s-]*based/,["lead-based paint","defective paint","deteriorated paint","pre-1978","minimum property requirements"]],
+ [/gift/,["gift funds","gift letter","donor","transfer of gift funds"]],
+ [/(parent|mom|dad|mother|father|family|relative|grand\w*|brother|sister|uncle|aunt|in[\s-]*law)s?\b.{0,40}\b(help|pay|giv|gift|contribut|chip\s+in|cover)|\b(help|pay)\w*\s+(with|for|toward)\s+(the\s+)?(down\s+payment|closing\s+costs)/,["gift funds","donor","relative","gift letter","personal gifts"]],
+ [/income.{0,40}\b(end|ending|ends|expir|stop|terminat|run\s+out)|\b(end|ends|ending|expir\w*|stop\w*)\s+(soon|next\s+year|in\s+\d+)|continuance|how\s+long\s+(must|will|does|should)\s+(the\s+)?income/,["continuance","three years","documented to continue","expiration","continue for at least"]],
+ [/non[\s-]*occupant|non[\s-]*occupying/,["non-occupant borrower","co-borrower","non-occupying"]],
+ [/student\s+loan/,["student loan","monthly payment","deferred","1%","0.5%"]],
+ [/rental\s+income|rent\s+income|schedule\s+e/,["rental income","schedule e","lease agreement","vacancy factor"]],
+ [/bankruptcy|foreclosure|short\s+sale|waiting\s+period/,["waiting period","extenuating circumstances","bankruptcy","foreclosure"]],
+ [/appraisal\s+(age|expir|valid)|age\s+of\s+appraisal/,["appraisal","effective date","age of appraisal","120 days"]],
+ [/mortgage\s+insurance|mip\b|pmi\b/,["mortgage insurance","mip","annual premium","upfront","cancellation"]],
+ [/dti|debt[\s-]*to[\s-]*income|max(imum)?\s+ratio/,["debt-to-income ratio","qualifying ratios","maximum","total debt"]],
+ [/overtime|bonus|commission|variable\s+income/,["variable income","overtime","bonus","commission","two-year history"]],
+ [/203\s*\(?k\)?|rehab|renovation/,["rehabilitation","203(k)","consultant","contingency reserve","maximum mortgage"]],
+ [/occupancy/,["occupancy","principal residence","second home","investment property","60 days"]],
+ [/condo(minium)?/,["condominium","project","hoa","budget","reserve"]],
+ [/lease|leasing/,["lease","leased vehicle","monthly obligation","installment","ten months","payments remaining"]],
+ [/airbnb|vrbo|short[\s-]*term\s+rental|vacation\s+rental/,["short-term rental","rental income","second home","investment property","documentation"]],
+ [/boarder|roommate|room\s*mate/,["boarder income","rental income","12 months","payment history"]],
+ [/new\s+job|changed\s+jobs?|job\s+change|just\s+started|recently\s+hired|probation/,["employment offers or contracts","job change","start date","verbal verification","paystub","employment history","gap in employment"]],
+ [/401\s*\(?k\)?|ira|retirement\s+(account|fund)|pension/,["retirement accounts","withdrawal","distribution","vested","asset depletion"]],
+ [/divorc|alimony|child\s+support|separat/,["alimony","child support","separate maintenance","divorce decree","court-ordered"]],
+ [/flood/,["flood insurance","special flood hazard area","flood zone","sfha","coverage"]],
+ [/solar|pv\s+panel|photovoltaic/,["solar panels","leased","power purchase agreement","ppa","lien"]],
+ [/septic|well\s+water|private\s+well/,["septic","well","water supply","sewage","distance"]],
+ [/citizen|green\s*card|visa|permanent\s+resident|daca|itin|foreign/,["non-permanent resident alien","lawful residency","permanent resident","eligibility","ssn"]],
+ [/disabilit|ssi|ssdi|social\s+security/,["social security","disability income","award letter","gross up","non-taxable income"]],
+ [/collection|charge[\s-]*off|judgment|tax\s+lien/,["collection accounts","charge-offs","judgments","tax liens","must be paid"]],
+ [/co[\s-]*sign|cosign|co[\s-]*maker/,["contingent liability","co-signer","other party","12 months","payment history"]],
+ [/power\s+of\s+attorney|poa/,["power of attorney","attorney-in-fact","specific"]],
+ [/trust/,["inter vivos","living trust","revocable","trustee","trust agreement"]],
+ [/seller.{0,25}\b(pay|paid|paying|cover|contribut|credit)|seller\s+(contribution|concession|credit|paid)|concession|interested\s+part/,["interested party contributions","seller concessions","closing costs","limits","percent"]],
+ [/credit\s+score|fico|min(imum)?\s+score/,["credit score","minimum","representative score","decision credit score"]],
+ [/no\s+credit|thin\s+file|rent\s+(history|payment)|nontraditional|non[\s-]*traditional/,["nontraditional credit","rent payments","utilities","12 months","alternative credit"]],
+ [/unpermit|illegal\s+(addition|unit)|zoning|legal\s+nonconform/,["legal nonconforming","zoning","additions","compliance","remedy"]],
+ [/rural|acre|acreage/,["acreage","rural","property characteristics","agricultural"]],
+ [/heloc|home\s+equity|subordinat|second\s+mortgage|junior\s+lien/,["subordinate financing","home equity line","heloc","closed-end second","combined ltv"]],
+ [/construction|build(ing)?\s+a\s+home|new\s+build/,["construction-to-permanent","single-closing","construction loan","interim"]],
+ [/homestyle|renovation\s+loan|fixer/,["homestyle renovation","rehabilitation","contractor","escrow"]],
+ [/homeready|home\s*possible|low\s+down|first[\s-]*time/,["homeready","home possible","income limit","homeownership education","reserves"]],
+ [/escrow/,["escrow account","waiver","taxes","insurance","impound"]],
+ [/hazard\s+insurance|homeowner'?s?\s+insurance|property\s+insurance|deductible/,["hazard insurance","deductible","coverage","replacement cost","mortgagee clause"]],
+ [/tolerance|closing\s+disclosure|loan\s+estimate|trid/,["tolerance","closing disclosure","loan estimate","trid","cure"]],
+ [/qm|qualified\s+mortgage|ability[\s-]*to[\s-]*repay|atr/,["ability-to-repay","qualified mortgage","points and fees","eligibility"]],
+ [/earnest\s+money|emd/,["earnest money deposit","source","verified","bank statement"]],
+ [/sweat\s+equity/,["sweat equity","labor","materials","contributions"]],
+ [/appraiser|appraisal\s+(waiver|rep)|value\s+too\s+low|low\s+appraisal|reconsideration/,["appraisal","reconsideration of value","appraisal waiver","value"]]
+];
+const CANNED=["self-employed income 2 years","large deposit sourcing","gift funds requirements","debt-to-income ratio limits","second FHA loan","VA split entitlement","VA loan limits","manufactured home eligibility","chipping paint peeling paint appraisal","assets as qualifying income","future employment income offer letter","rental income calculation","non-occupant co-borrower","student loan payment calculation","collection accounts","bankruptcy waiting period","foreclosure waiting period","mortgage insurance cancellation","age of appraisal","condo project eligibility","flood insurance","cash-out refinance seasoning","temporary buydown","HomeReady","Home Possible","203k rehabilitation loan","occupancy requirements","overtime bonus commission income","part-time second job income","social security retirement income","child support alimony income","credit score minimum","LTV limits","reserves requirements","VA funding fee exempt","FHA mortgage insurance premium MIP","FHA minimum property requirements","power of attorney","non-traditional credit","rent history","delayed financing","jumbo conforming loan limits","TRID tolerance","ATR QM"];
+/* Most asked questions (Fannie Mae top trending selling FAQs of 2026-11-18, HUD FHA trending FAQs, and the questions
+   borrowers and loan officers ask most), each pinned to the sections that answer it: when a search is one of these
+   questions, or a short form of it, those sections come first. pin: "Agency section|a word that must be in it" (a pin
+   whose section moved or changed in a refresh is skipped; test/faq.js lists them). ag: a question about that agency. */
+const FAQ=[{"q":"Can a pay raise or increase in pay be included as qualifying income?","k":["pay raise income","future pay increase","raise in pay qualifying income"],"pin":["Fannie B3-3.2-02|increase","Freddie 5303.2|future"]},
+{"q":"How should income be evaluated when a borrower has multiple jobs at the same time?","k":["multiple jobs income","two jobs at the same time","second job income"],"pin":["Fannie B3-3.2-02|multiple jobs","FHA 4000.1 p.251|Part-Time","Freddie 5303.1|secondary employment"]},
+{"q":"Is it acceptable if an employment gap exceeds 30 days?","k":["employment gap","gap in employment","job gap over 30 days","gaps in employment"],"pin":["Fannie B3-3.2-02|gap","FHA 4000.1 p.257|Gaps in Employment","Freddie 5303.1|gaps in employment"]},
+{"q":"What is required when a borrower is employed by family or an interested party?","k":["employed by family","family owned business employment","works for a relative"],"pin":["Fannie B3-3.2-02|family","FHA 4000.1 p.253|Family-Owned","Freddie 5303.1|family"]},
+{"q":"When can nontaxable income be used to adjust the gross income?","k":["nontaxable income gross up","grossing up income","gross up nontaxable income"],"pin":["Fannie B3-3.1-01|nontaxable","FHA 4000.1 p.273|Nontaxable","Freddie 5305.1|tax-exempt"]},
+{"q":"What is required when using a lease agreement to calculate rental income?","k":["lease agreement rental income","using a lease for rental income"],"pin":["Fannie B3-3.8-01|lease","Fannie B3-3.8-04|lease","FHA 4000.1 p.265|Rental Income","Freddie 5306.1|lease"]},
+{"q":"When can a lease agreement be used to determine qualifying rental income from an investment property?","k":["lease agreement investment property","lease instead of tax returns rental"],"pin":["Fannie B3-3.8-04|lease","Fannie B3-3.8-01|lease","Freddie 5306.1|lease"]},
+{"q":"How should lenders use market analysis tools or validated rental data when determining rental income?","k":["market rent analysis tools","rental comparables market rent","validated rental data"],"pin":["Fannie B3-3.8-03|rental","Fannie B3-3.8-05|rent","Fannie B3-3.8-06|rent"]},
+{"q":"What is considered an interested party contribution (IPC)?","k":["interested party contributions","seller concessions limit","seller credit limit","ipc limits"],"pin":["Fannie B3-4.1-02|interested party","FHA 4000.1 p.285|Interested Party","Freddie 5501.6|interested part"]},
+{"q":"What is required to document gift funds?","k":["gift funds","gift letter requirements","gift funds documentation","gift money for down payment"],"pin":["Fannie B3-4.3-04|gift","FHA 4000.1 p.283|Gifts","Freddie 5501.4|gift"]},
+{"q":"What is required when using assets from a retirement account?","k":["retirement account assets","401k for down payment","ira for closing costs","use my 401k"],"pin":["Fannie B3-4.3-03|retirement","FHA 4000.1 p.282|Retirement","Freddie 5501.3|retirement"]},
+{"q":"What is required when using borrowed funds secured by an asset?","k":["borrowed funds secured by an asset","401k loan for down payment","secured borrowed funds"],"pin":["Fannie B3-4.3-15|secured","FHA 4000.1 p.294|Collateralized"]},
+{"q":"What is required when using business assets to qualify?","k":["business assets for down payment","business funds for closing","business bank account down payment"],"pin":["Fannie B3-4.2-02|business","Fannie B3-3.5-01|business assets","Freddie 5501.3|business assets"]},
+{"q":"Are authorized user tradelines considered in the DTI ratio calculation?","k":["authorized user accounts dti","authorized user tradelines"],"pin":["Fannie B3-5.3-06|authorized","Fannie B3-5.3-09|authorized"]},
+{"q":"Can you have late payments on a prior mortgage in the last twelve months?","k":["mortgage late payments","late mortgage payment 12 months","mortgage lates","previous mortgage payment history"],"pin":["Fannie B3-5.3-03|mortgage","FHA 4000.1 p.235|Mortgage Payment History"]},
+{"q":"Is a loan still eligible for delivery if the credit report reflects frozen credit?","k":["frozen credit","credit freeze","frozen credit report"],"pin":["Fannie B3-5.1-01|frozen","Fannie B3-5.2-02|frozen"]},
+{"q":"Can I submit loans to DU when the borrowers do not have a credit score?","k":["no credit score du","borrower without a credit score","no credit score mortgage"],"pin":["Fannie B3-5.4-01|credit score","Fannie B3-5.4-02|credit score"]},
+{"q":"How many nontraditional credit references are required for a borrower without a credit score?","k":["nontraditional credit references","non traditional credit","alternative credit references"],"pin":["Fannie B3-5.4-02|nontraditional","FHA 4000.1 p.306|Non-traditional"]},
+{"q":"Are collection accounts and non-mortgage charge-offs required to be paid off?","k":["collection accounts","pay off collections","charge off accounts","collections paid at closing"],"pin":["Fannie B3-6-07|collection","Fannie B3-5.3-09|collection","FHA 4000.1 p.245|Collection"]},
+{"q":"What is required for a student loan monthly debt obligation?","k":["student loan payment","deferred student loans","student loan dti","income driven student loan payment"],"pin":["Fannie B3-6-05|student","FHA 4000.1 p.242|Student","Freddie 5401.2|student"]},
+{"q":"When can debt paid by others be excluded from the DTI ratio?","k":["debt paid by others","debts paid by someone else","exclude debt paid by another"],"pin":["Fannie B3-6-05|paid by","FHA 4000.1 p.244|Contingent","Freddie 5401.2|paid by"]},
+{"q":"When can business debt be excluded from the DTI ratio?","k":["business debt dti","business debt in borrower name"],"pin":["Fannie B3-6-05|business debt"]},
+{"q":"What are property insurance coverage sufficiency requirements for one-to four-unit properties?","k":["property insurance coverage amount","hazard insurance coverage","homeowners insurance coverage required"],"pin":["Fannie B7-3-02|insurance"]},
+{"q":"What perils are required to be covered under a property insurance policy?","k":["perils covered by property insurance","insurance perils required"],"pin":["Fannie B7-3-02|perils"]},
+{"q":"What is required for a delayed financing exception?","k":["delayed financing","delayed financing exception","cash purchase then refinance"],"pin":["Fannie B2-1.3-03|delayed financing","Freddie 4301.5|delayed financing"]},
+{"q":"What is required for non-arm's length transactions?","k":["non arms length transaction","non arm s length transactions","non-arm length purchase"],"pin":["Fannie B2-1.3-01|arm","FHA 4000.1 p.205|Identit"]},
+{"q":"What are the FHA identity-of-interest rules?","k":["identity of interest","identity of interest transaction","identity-of-interest ltv"],"pin":["FHA 4000.1 p.205|Identit","Fannie B2-1.3-01|arm"]},
+{"q":"When purchasing a primary residence for a parent or disabled adult child, how is this submitted to DU?","k":["buying a home for my parents","home for disabled adult child","parent occupancy"],"pin":["Fannie B2-1.1-01|parent"]},
+{"q":"What are the FHA Minimum Decision Credit Score (MDCS) requirements?","k":["fha minimum credit score","fha credit score","minimum decision credit score","mdcs"],"pin":["FHA 4000.1 p.204|580","FHA 4000.1 p.176|Minimum Decision Credit Score","FHA 4000.1 p.237|MDCS"],"ag":"FHA"},
+{"q":"Where can I find the FHA guidelines regarding gift funds?","k":["fha gift funds","fha gift letter"],"pin":["FHA 4000.1 p.283|Gifts"],"ag":"FHA"},
+{"q":"What is the minimum credit score for a mortgage?","k":["minimum credit score","credit score minimum","lowest credit score allowed","what credit score do i need"],"pin":["Fannie B3-5.1-01|credit score","FHA 4000.1 p.204|580"]},
+{"q":"How much down payment do I need?","k":["minimum down payment","do i need 20 percent down","how much down","down payment requirements"],"pin":["Fannie B2-1.2-01|LTV","FHA 4000.1 p.279|Minimum Required Investment"]},
+{"q":"What is the minimum down payment for an FHA loan?","k":["fha down payment","fha minimum required investment","fha 3.5 percent down"],"pin":["FHA 4000.1 p.279|Minimum Required Investment","FHA 4000.1 p.207|Minimum Required Investment"],"ag":"FHA"},
+{"q":"What is the maximum debt-to-income ratio?","k":["maximum dti","dti limit","debt to income ratio limit","max debt to income"],"pin":["Fannie B3-6-02|debt-to-income","FHA 4000.1 p.382|Qualifying Ratios","Freddie 5401.2|debt payment-to-income"]},
+{"q":"How do I remove mortgage insurance?","k":["remove pmi","cancel mortgage insurance","drop pmi","remove fha mip","mortgage insurance cancellation"],"pin":["FHA 4000.1 p.1198|Termination","Fannie B7-1-01|mortgage insurance"]},
+{"q":"How much is FHA mortgage insurance and how long does it last?","k":["fha mip","fha mortgage insurance premium","annual mip","upfront mip","ufmip"],"pin":["FHA 4000.1 p.1774|Annual","FHA 4000.1 p.1775|Annual MIP","FHA 4000.1 p.207|Upfront"],"ag":"FHA"},
+{"q":"How long after bankruptcy can I get a mortgage?","k":["bankruptcy waiting period","chapter 7 waiting period","chapter 13 bankruptcy mortgage","mortgage after bankruptcy"],"pin":["Fannie B3-5.3-07|bankruptcy","FHA 4000.1 p.233|Bankruptcy","Freddie 5202.1|bankruptcy"]},
+{"q":"How long after foreclosure can I get a mortgage?","k":["foreclosure waiting period","mortgage after foreclosure"],"pin":["Fannie B3-5.3-07|foreclosure","FHA 4000.1 p.234|Foreclosure","Freddie 5202.1|foreclosure"]},
+{"q":"How long after a short sale can I buy a house?","k":["short sale waiting period","pre-foreclosure sale waiting period","buy after short sale"],"pin":["Fannie B3-5.3-07|preforeclosure","FHA 4000.1 p.234|Pre-Foreclosure"]},
+{"q":"What is the waiting period after a deed in lieu of foreclosure?","k":["deed in lieu waiting period","deed-in-lieu"],"pin":["Fannie B3-5.3-07|deed-in-lieu","FHA 4000.1 p.235|Deed-in-Lieu"]},
+{"q":"How many months of reserves do I need?","k":["reserves required","reserve requirements","months of reserves"],"pin":["Fannie B3-4.1-01|reserve","FHA 4000.1 p.278|Reserves","Freddie 5501.2|reserves"]},
+{"q":"How much can the seller pay toward closing costs?","k":["seller paid closing costs","seller contributions","seller paying closing costs"],"pin":["Fannie B3-4.1-02|interested party","FHA 4000.1 p.285|Interested Party","Freddie 5501.6|interested part"]},
+{"q":"How long do I need to be self-employed to qualify?","k":["self employed two years","self-employment history","self employed income requirements"],"pin":["Fannie B3-3.5-01|self-employed","FHA 4000.1 p.255|Self-Employment","Freddie 5304.1|self-employed"]},
+{"q":"How are overtime and bonus income calculated?","k":["overtime income","bonus income","commission income","overtime bonus commission income"],"pin":["Fannie B3-3.3-02|overtime","FHA 4000.1 p.251|Overtime","Freddie 5303.1|overtime"]},
+{"q":"How is rental income calculated?","k":["rental income calculation","schedule e rental income"],"pin":["Fannie B3-3.8-01|rental","Freddie 5306.1|rental","FHA 4000.1 p.265|Rental Income"]},
+{"q":"Can rental income from a departing residence be used to qualify?","k":["departing residence rental income","converting my home to a rental","vacating primary residence rent"],"pin":["Fannie B3-3.8-05|departing","Freddie 5306.1|Conversion of a Primary Residence","FHA 4000.1 p.267|vacated"]},
+{"q":"Can rental income from an ADU be used to qualify?","k":["adu rental income","accessory dwelling unit income","granny flat rent income"],"pin":["Fannie B3-3.8-02|ADU","Freddie 5306.1|ADU","FHA 4000.1 p.266|ADU"]},
+{"q":"How is short-term rental income calculated?","k":["short-term rental income","airbnb rental income","vacation rental income"],"pin":["Fannie B3-3.8-03|short-term"]},
+{"q":"Can rental income from an investment property bought within 45 days be used?","k":["investment property purchased within 45 days","recently purchased rental no lease"],"pin":["Fannie B3-3.8-06|45","Freddie 5306.1|45 days"]},
+{"q":"How do I document a large deposit?","k":["large deposits","large deposit sourcing","source of large deposit"],"pin":["Fannie B3-4.2-02|large deposit","Freddie 5501.3|large deposit"]},
+{"q":"Can a non-occupant co-borrower be added to the loan?","k":["non occupant co borrower","non-occupying co-borrower","co-signer who will not live there"],"pin":["Fannie B2-2-04|non-occupant","FHA 4000.1 p.206|Non-Occupying"]},
+{"q":"How old can credit documents and pay stubs be?","k":["age of documents","document age","how old can paystubs be","credit documents age"],"pin":["Fannie B1-1-03|age","FHA 4000.1 p.151|Document Age","Freddie 5102.4|age"]},
+{"q":"How long is an appraisal good for?","k":["appraisal age","appraisal validity","appraisal expiration","age of appraisal"],"pin":["Fannie B4-1.2-04|appraisal","FHA 4000.1 p.152|Appraisal Validity"]},
+{"q":"What is the maximum LTV for a cash-out refinance?","k":["cash out refinance ltv","cash-out refinance","max ltv cash out"],"pin":["Fannie B2-1.3-03|cash-out","FHA 4000.1 p.461|Cash-Out"]},
+{"q":"How long do I have to own a home before a cash-out refinance?","k":["cash out seasoning","cash-out refinance seasoning","six months before cash out"],"pin":["Fannie B2-1.3-03|cash-out","FHA 4000.1 p.461|Cash-Out"]},
+{"q":"How is child support or alimony income used to qualify?","k":["child support income","alimony income","child support alimony income"],"pin":["Fannie B3-3.4-02|child support","FHA 4000.1 p.259|Child Support","Freddie 5305.1|child support"]},
+{"q":"Can social security income be grossed up?","k":["social security income","social security gross up"],"pin":["Fannie B3-3.4-15|social security","FHA 4000.1 p.263|Social Security","Freddie 5305.1|social security"]},
+{"q":"What is the difference between a second home and an investment property?","k":["occupancy types","second home requirements","second home vs investment property"],"pin":["Fannie B2-1.1-01|second home","FHA 4000.1 p.186|Secondary Residence"]},
+{"q":"What are the conforming loan limits?","k":["loan limits","conforming loan limit","high balance loan limits"],"pin":["Other FHFA Loan Limits|loan limit","Fannie B2-1.5-01|loan limit"]},
+{"q":"Can I get a mortgage on a manufactured home?","k":["manufactured home eligibility","mobile home mortgage","manufactured housing"],"pin":["Fannie B5-2-02|manufactured","Fannie B2-3-02|manufactured"]},
+{"q":"What is an FHA 203(k) rehabilitation loan?","k":["203k loan","fha 203k","fha rehab loan","limited 203k"],"pin":["FHA 4000.1 p.415|203(k)"]},
+{"q":"What is an FHA streamline refinance?","k":["fha streamline","streamline refinance"],"pin":["FHA 4000.1 p.470|Streamline"]},
+{"q":"Do I need a two-year employment history?","k":["two year employment history","2 year work history","employment history requirement"],"pin":["Fannie B3-3.2-02|history","FHA 4000.1 p.249|two years","Freddie 5303.1|two-year"]},
+{"q":"Can I get a mortgage after a recent job change?","k":["new job mortgage","changed jobs recently","job change during loan"],"pin":["Fannie B3-3.2-02|employment","Fannie B3-3.3-03|employment","Freddie 5303.1|chang"]},
+{"q":"What are the requirements for an employment offer letter?","k":["offer letter","future employment income","employment offer or contract"],"pin":["Fannie B3-3.3-03|offer","Freddie 5303.2|new employment"]},
+{"q":"What is HomeReady?","k":["homeready income limits","homeready requirements","home ready"],"pin":["Fannie B5-6-01|HomeReady"]},
+{"q":"Are condos eligible for financing?","k":["condo approval","condo project eligibility","warrantable condo"],"pin":["Fannie B4-2.1-01|project","Fannie B4-2.2-01|project","FHA 4000.1 p.522|Condominium"]},
+{"q":"Is an appraisal waiver available?","k":["appraisal waiver","value acceptance","piw"],"pin":["Fannie B4-1.4-10|value acceptance"]},
+{"q":"Can I use a gift of equity?","k":["gift of equity","gifts of equity"],"pin":["Fannie B3-4.3-05|gift","FHA 4000.1 p.283|equity","Freddie 5501.4|gift of equity"]},
+{"q":"Can a DACA or non-permanent resident borrower get a mortgage?","k":["daca borrower eligibility","non permanent resident alien","non us citizen borrower"],"pin":["Fannie B2-2-02|citizen","FHA 4000.1 p.178|Citizenship"]},
+{"q":"Do co-signed debts count in my DTI?","k":["cosigned debt","co-signed loan dti","contingent liability"],"pin":["Fannie B3-6-05|contingent","FHA 4000.1 p.244|Contingent","Freddie 5401.2|contingent"]},
+{"q":"Can boarder or roommate rent be used as income?","k":["boarder income","roommate rent income"],"pin":["Fannie B3-3.4-04|boarder","FHA 4000.1 p.268|Boarders"]},
+{"q":"Is flood insurance required?","k":["flood insurance","flood zone insurance"],"pin":["Fannie B7-3-06|flood"]},
+{"q":"Can a power of attorney be used at closing?","k":["power of attorney","poa at closing"],"pin":["Fannie B8-5-05|power of attorney","FHA 4000.1 p.399|Power of Attorney"]},
+{"q":"What is a temporary interest rate buydown?","k":["temporary buydown","2-1 buydown","rate buydown"],"pin":["Fannie B2-1.4-04|buydown"]},
+{"q":"How are disputed accounts on the credit report handled?","k":["disputed accounts","disputed tradelines","disputed derogatory accounts"],"pin":["Fannie B3-5.3-09|disputed","FHA 4000.1 p.231|Disputed"]},
+{"q":"How many financed properties can a borrower have?","k":["multiple financed properties","number of financed properties","ten financed properties"],"pin":["Fannie B2-2-03|financed"]}];
+let FAQX=null, FAQ_AGSEL=null;
+function faqWords(s){ return tok(String(s).replace(/[-'’]/g,' ')); }
+function faqToks(ws){ return [...new Set(ws.filter(w=>!STOP.has(w)&&!AGWORDS[w]&&w.length>1).map(stem))]; }
+/* an FHA question keeps the word FHA in its short forms: "fha down payment" is not every down payment question */
+function faqKeyToks(f,s){ const ws=faqWords(s); return f.ag?faqToks(ws).concat(ws.some(w=>AGWORDS[w]===f.ag)?["@"+f.ag]:[]):faqToks(ws); }
+function faqPins(){ if(FAQX) return FAQX; const at=new Map(); D.forEach((d,i)=>{ const k=d.a+' '+(d.s||''); if(!at.has(k)) at.set(k,i); });
+  FAQX=FAQ.map(f=>({f, keys:[f.q].concat(f.k||[]).map(s=>faqKeyToks(f,s)), ids:f.pin.map(p=>{ const [ref,must]=p.split('|'); const i=at.get(ref.trim());
+    if(i==null) return -1; if(must&&!(D[i].t+' '+(D[i].x||'')).toLowerCase().includes(must.toLowerCase())) return -1; return i; }).filter(i=>i>=0)}));
+  return FAQX; }
+/* which most asked question a search is, without small words and agency names: all the words of one of its forms with
+   at most two more, or at least 60% of the words shared. The words are taken as typed and as spelling-corrected, so a
+   word the guides lack (DACA) still counts. A search that names an agency only gets questions that agency answers. */
+function faqMatch(P){ if(P.codeLike||P.phrases.length||P.not.length) return null;
+  const qa=faqToks(P.toks.flatMap(w=>faqWords(w))), qb=faqToks(faqWords(P.raw)); if(!qa.length&&!qb.length) return null;
+  const qm=[...new Set(qa.concat(qb))]; for(const a of P.ag){ const g="@"+a; qa.push(g); qb.push(g); qm.push(g); }   /* each word as typed or as corrected, whichever fits */
+  const sel=FAQ_AGSEL; let best=null, bs=0;
+  for(const x of faqPins()){ if(!x.ids.length) continue;
+    if(P.ag.size&&!x.ids.some(i=>P.ag.has(D[i].a))) continue;
+    if(x.f.ag&&P.ag.size&&!P.ag.has(x.f.ag)) continue;
+    const named=x.f.ag&&(P.ag.has(x.f.ag)||(sel&&sel.size===1&&sel.has(x.f.ag)));
+    for(const kt of x.keys) for(const q0 of [qa,qb,qm]){ const qt=kt.some(w=>w[0]==="@")?q0:q0.filter(w=>w[0]!=="@"); if(!kt.length||!qt.length) continue;
+      /* a word typed with a small mistake that the guides cannot correct (the question's own word, e.g. roommate) still counts */
+      const inter=kt.filter(w=>qt.includes(w)||(w.length>=6&&w[0]!=="@"&&qt.some(u=>u.length>=6&&u[0]!=="@"&&!kt.includes(u)&&ed(u,w,2)<=2))).length; let s; const ql=q0===qm?Math.max(qa.length,qb.length)-(q0.length-qt.length):qt.length;
+      if(kt.length===1||ql===1){ s=(kt.length===1&&ql===1&&inter===1)?1:0; }
+      else { if(inter<2) continue; const j=inter/(kt.length+ql-inter); s=(inter===kt.length&&ql-kt.length<=(kt.length>=3?2:1))?Math.max(j,0.75):(j>=0.7?j:0); }
+      if(x.f.ag) s+=named?0.05:-0.1;   /* an FHA question wins when FHA is named, and gives way to the general one otherwise */
+      if(s>=0.6&&s>bs){ bs=s; best=x; } } }
+  return best; }
+const TOPICS=[["Income & jobs","employment income verification two year history"],["Self-employed","self-employed income tax returns"],["Gifts & assets","gift funds donor assets"],["Large deposits","large deposit sourcing bank statements"],["Bankruptcy & foreclosure","bankruptcy foreclosure waiting period"],["DTI & reserves","debt-to-income ratio reserves"],["Condos","condo project eligibility"],["Renovation","renovation 203k homestyle repairs"],["Manufactured","manufactured home"],["Co-borrowers","non-occupant co-borrower"],["VA entitlement","VA entitlement funding fee"],["Student loans","student loan payment calculation"]];
+const AGCOL={Fannie:"Fannie Mae",Freddie:"Freddie Mac",FHA:"FHA",VA:"VA",Other:"Other"};
+/* accents folded (é = e, ì = i), as Aperio's tokenizer normalizes Unicode */
+function tok(s){return String(s).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9.\-]+/g,' ').split(/\s+/).map(t=>t.replace(/^[.\-]+|[.\-]+$/g,'')).filter(t=>t&&(t.length>1||/\d/.test(t)));}
+function esre(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+
+/* ============ index ============ */
+const D=GLD; const N=D.length; const post=new Map(); const dlen=new Float32Array(N); let avg=1; let vocab=[]; let ready=false; let stems=new Map();
+/* recent agency changes (assets/guidelines/updates.js): announced date (ud) and when they take effect (ue) */
+const UPD=D.map((d,i)=>i).filter(i=>D[i].ud).sort((a,b)=>D[b].ud.localeCompare(D[a].ud)||a-b);
+const udDate=iso=>{ const [y,m,d]=String(iso).split('-').map(Number); return y?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+d+', '+y:''; };
+const udTag=d=>d.ud?`<span class="chg" title="Takes effect: ${esc(d.ue||'')}">Change &middot; ${udDate(d.ud)}</span>`:'';
+/* word forms: verify / verified / verifies / verification share a stem, so a search for one finds the others */
+function stem(w){ if(w.length<5||/\d/.test(w)) return w; const s=w.replace(/(ational|tional|izations|ization|ations|ation|ements|ement|ments|ment|ingly|ings|ing|edly|ed|ies|ied|nesses|ness|ities|ity|ives|ive|ers|er|ors|or|ly|es|s)$/,''); return s.length>=4?s:w; }
+function build(){
+  let tot=0;
+  for(let i=0;i<N;i++){
+    const d=D[i]; d._i=i; d._l=((d.t||'')+' '+(d.s||'')+' '+(d.k||'')).toLowerCase();
+    const tt=tok(d.x||''); dlen[i]=tt.length||1; tot+=tt.length;
+    const tf=new Map(); for(const w of tt) tf.set(w,(tf.get(w)||0)+1);
+    for(const w of tok(d.t||'')) tf.set(w,(tf.get(w)||0)+6);
+    for(const w of tok((d.s||'')+' '+(d.k||''))) tf.set(w,(tf.get(w)||0)+8);
+    for(const w of tok(d.h||'')) tf.set(w,(tf.get(w)||0)+(d.a==='FHA'?2:8));
+    for(const [w,c] of tf){let p=post.get(w); if(!p){p=[];post.set(w,p)} p.push(i,c);}
+  }
+  avg=tot/Math.max(1,N); vocab=[...post.keys()].sort();
+  stems=new Map(); for(const w of vocab){ const k=stem(w); if(k!==w||stems.has(k)){ let a=stems.get(k); if(!a){a=[];stems.set(k,a)} a.push(w); } else stems.set(k,[w]); }
+  ready=true;
+}
+function expandPrefix(p){ // vocab words starting with p (binary search)
+  let lo=0,hi=vocab.length; while(lo<hi){const m=(lo+hi)>>1; if(vocab[m]<p) lo=m+1; else hi=m;}
+  const out=[]; for(let i=lo;i<vocab.length&&vocab[i].startsWith(p)&&out.length<40;i++) out.push(vocab[i]); return out;
+}
+/* typing mistakes: edit distance where swapping two neighbouring letters counts as one mistake ("requriements"); short
+   words may have one mistake, words of 8+ letters two; among equally close words the more common one wins */
+function ed(a,b,max){ const m=a.length,n=b.length; if(Math.abs(m-n)>max) return 9; let p2=null, p1=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; let rm=i;
+    for(let j=1;j<=n;j++){ let v=Math.min(p1[j]+1,cur[j-1]+1,p1[j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p2[j-2]+1); cur.push(v); if(v<rm) rm=v; }
+    if(rm>max) return 9; p2=p1; p1=cur; }
+  return p1[n]; }
+const maxEd=w=>w.length<4?0:w.length<8?1:2;
+let lastEd=0;
+function suggestWord(w){ const mx=maxEd(w); if(!mx) return null; let best=null,bd=mx+1,bf=-1;
+  for(const v of vocab){ if(v===w||Math.abs(v.length-w.length)>mx) continue; if(v[0]!==w[0]&&v[1]!==w[1]&&v[0]!==w[1]) continue;
+    const d=ed(w,v,mx); if(d>mx) continue; const f=post.get(v).length; if(d<bd||(d===bd&&f>bf)){best=v;bd=d;bf=f;} }
+  lastEd=bd; return best; }
+
+/* ============ search ============ */
+const AGWORDS={fannie:"Fannie",fnma:"Fannie",freddie:"Freddie",fhlmc:"Freddie",fha:"FHA",va:"VA",usda:"Other",hud:"FHA"};
+function parse(q){
+  /* search operators: "exact words", -word (leave out), in:fha / in:fannie / in:freddie / in:va (one guide) */
+  const phrases=[], not=[], only=new Set(); let r0=String(q);
+  r0=r0.replace(/"([^"]+)"?/g,(m,p)=>{ const x=p.toLowerCase().replace(/\s+/g,' ').trim(); if(x) phrases.push(x); return ' '+p+' '; });
+  r0=r0.replace(/(^|\s)-([a-z0-9][\w.\-]*)/gi,(m,sp,w)=>{ not.push(w.toLowerCase()); return sp; });
+  r0=r0.replace(/(^|\s)(?:in|only):([a-z]+)/gi,(m,sp,a)=>{ const g=AGWORDS[a.toLowerCase()]; if(g) only.add(g); return sp; });
+  const raw=r0.trim(); const toks=tok(raw); const ag=new Set(); const core=[];
+  for(const t of toks){ if(AGWORDS[t]) ag.add(AGWORDS[t]); else core.push(t); }
+  const must=core.filter(t=>!STOP.has(t)); return {raw,phrases,not,only,toks:must.length?must:core,ag,codeLike:/^[a-z]\d[\w.\-]*$/i.test(raw.replace(/\s+/g,''))&&/\d/.test(raw)};
+}
+function run(q,agSel,opts={}){
+  const P=parse(q); if(!P.toks.length&&!P.codeLike) return {P,res:[],did:null};
+  const sc=new Float64Array(N); const used=new Set(); let miss=[],didMean=[]; const fixed={};
+  const add=(w,wt,pre)=>{ const ps=post.get(w); if(!ps) return false; const df=ps.length/2; const idf=Math.log(1+(N-df+.5)/(df+.5));
+    for(let k=0;k<ps.length;k+=2){const i=ps[k],tf=ps[k+1]; sc[i]+=wt*idf*(tf*2.2)/(tf+1.2*(.25+.75*dlen[i]/avg));} return true; };
+  P.toks.forEach((t,ix)=>{
+    let hit=add(t,1);
+    /* a word that is in the guides only once or twice, one letter away from a word used everywhere, is a typing mistake */
+    if(hit&&t.length>=7&&!realWord(t)){ const df=post.get(t).length/2; if(df<=1){ const sg=suggestWord(t); if(sg&&post.get(sg).length/2>=40*df){ didMean.push([t,sg]); fixed[t]=sg; add(sg,lastEd<=1?1:.85); } } }
+    { const own=post.get(t), sib=stems.get(stem(t)); if(sib&&sib.length>1&&(!own||own.length/2<40)){ const o=sib.filter(w=>w!==t).sort((a,b)=>post.get(b).length-post.get(a).length).slice(0,4); o.forEach(w=>{ if(add(w,.3/Math.sqrt(o.length))) hit=true; }); } }
+    if(SYN[t]) for(const s of SYN[t]) for(const w of tok(s)) add(w,.35);
+    if(!hit||(opts.prefix&&ix===P.toks.length-1)){ if(t.length>=2){ const ex=expandPrefix(t); for(const w of ex){ if(w!==t){add(w,.5); hit=true;} } } }
+    if(!hit){ const sg=realWord(t)?null:suggestWord(t); if(sg){ didMean.push([t,sg]); fixed[t]=sg; add(sg,lastEd<=1?1:.85); hit=true;} else miss.push(t); }
+  });
+  // corrected spellings stand in for the typed words from here on (title match, word pairs, highlighting)
+  if(Object.keys(fixed).length) P.toks=P.toks.map(t=>fixed[t]||t);
+  // intent expansion: common questions -> wording used in the guides
+  let rawlow=P.raw.toLowerCase().replace(/\s+/g,' '); P.exp=[];
+  for(const k in fixed) rawlow=(' '+rawlow+' ').split(' '+k+' ').join(' '+fixed[k]+' ').trim();   /* question patterns see the corrected spelling */
+  for(const [re,list] of PHR){ if(re.test(rawlow)){ for(const ph of list) for(const w of tok(ph)){ if(!STOP.has(w)&&!P.toks.includes(w)&&!P.exp.includes(w)){ P.exp.push(w); add(w,.55); } } } }
+  // pseudo-relevance feedback: mine the best few hits for their most distinctive words (low weight) -> finds indirect matches
+  if(!opts.noprf&&P.toks.length>=2){
+    const top=[]; for(let i=0;i<N;i++){ const v=sc[i]; if(v<=0) continue; if(top.length<5){top.push(i); top.sort((a,b)=>sc[b]-sc[a]);} else if(v>sc[top[4]]){top[4]=i; top.sort((a,b)=>sc[b]-sc[a]);} }
+    if(top.length>=3){ const fb=new Map(); const qset=new Set([...P.toks,...P.exp]);
+      for(const i of top){ const seen=new Set(); const pool=tok((D[i].t||'')+' '+(D[i].h||'')+' '+(D[i].x||'').slice(0,2500)); for(const w of pool){ if(w.length<4||STOP.has(w)||qset.has(w)||seen.has(w)) continue; seen.add(w); fb.set(w,(fb.get(w)||0)+1); } }
+      const cand=[...fb].filter(([w,c])=>c>=4&&post.has(w)).map(([w,c])=>[w,c*Math.log(1+N/(post.get(w).length/2))]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      P.prf=cand.map(c=>c[0]); for(const [w] of cand) add(w,.18); }
+  }
+  // phrase + title bonuses, section-code match
+  const qlow=P.toks.join(' ');
+  const codeQ=rawlow.replace(/\s+/g,'').replace(/^section|^topic/,'');
+  // proximity: adjacent query words appearing together in the text ("title insurance") earn a boost on the best candidates
+  const bg=[]; for(let k=0;k+1<P.toks.length;k++) if(!STOP.has(P.toks[k])&&!STOP.has(P.toks[k+1])) bg.push(P.toks[k]+' '+P.toks[k+1]);
+  /* phrases as typed, small words kept: "gift of equity", "power of attorney" */
+  { const rt=tok(P.raw).map(t=>fixed[t]||t); for(let k=0;k+2<rt.length;k++) if(!STOP.has(rt[k])&&STOP.has(rt[k+1])&&!STOP.has(rt[k+2])&&!AGWORDS[rt[k]]&&!AGWORDS[rt[k+2]]) bg.push(rt[k]+' '+rt[k+1]+' '+rt[k+2]); }
+  /* the same pairs by word form, matched against titles: "gift equity" finds "Gifts of Equity" */
+  const bgS=bg.map(b=>b.split(' ').filter(w=>!STOP.has(w)).map(stem).join(' '));
+  let cut=0; if(bg.length){ const pos=[]; for(let i=0;i<N;i++) if(sc[i]>0) pos.push(sc[i]); pos.sort((a,b)=>b-a); cut=pos[Math.min(pos.length-1,99)]||0; }
+  const res=[];
+  for(let i=0;i<N;i++){
+    const d=D[i]; let s=sc[i]; const tl=d._l;
+    if(bg.length&&s>=cut&&s>0){ const low=d._x||(d._x=(d.x||'').toLowerCase()); const ts=d._ts||(d._ts=' '+tok(d.t||'').filter(w=>!STOP.has(w)).map(stem).join(' ')+' '); let hits=0; for(let k=0;k<bg.length;k++){ const b=bg[k]; if(tl.includes(b)||ts.includes(' '+bgS[k]+' ')) hits+=2; else if(low.includes(b)) hits++; } if(hits) s*=1+Math.min(.9,.3*hits); }
+    /* the title, with its small words left out, holds the whole search: "property insurance requirements all property types" */
+    if(s>0&&P.toks.length>1){ const tn=d._tn||(d._tn=' '+tok(d.t||'').filter(w=>!STOP.has(w)).join(' ')+' '); if(tl.includes(qlow)||tn.includes(' '+qlow+' ')) s*=2.2; else if(P.toks.every(t=>tl.includes(t))) s*=1.5; }
+    if(P.codeLike&&d.s){ const dc=d.s.toLowerCase().replace(/\s+/g,''); if(dc===codeQ) s+=400; else if(dc.startsWith(codeQ)) s+=120; }
+    if(P.ag.size&&P.ag.has(d.a)) s*=1.6;
+    if(d.k&&s>0&&!P.ag.has(d.a)) s*=0.9;
+    if(s>0&&allowed(d,agSel,P)) res.push([i,s]);
+  }
+  res.sort((a,b)=>b[1]-a[1]);
+  // meaning search, merged in by Reciprocal Rank Fusion (as qdrant's page search does): a passage that means the same as
+  // the question ranks even when it uses other words. Not for one-word or section-code searches, where the words decide.
+  /* the MiniLM model's reading of the question when it is there (data/minilm.js + the model), else the LSA built from the guides */
+  let sem=null; const qv=opts.sem===false?null:(opts.qv||QV.get(qkey(P.raw))), mini=!!(qv&&miniLoad());
+  if(opts.sem!==false&&!P.codeLike&&P.toks.length>=2&&(mini||semLoad())){
+    sem=mini?miniRank(qv):semRank(P.toks.concat((P.exp||[]).slice(0,6)));
+    const Wd=mini?MINI_W:SEM_W, only=mini?MINI_ONLY:SEM_ONLY, fl=mini?MINI_FL:0.2;
+    if(sem&&(opts.semWeight!=null?opts.semWeight:(isQuestion(P.raw)||res.length<5?Wd:(mini?MINI_W2:0)))>0){
+      const order=[]; for(let i=0;i<N;i++) if(sem.best[i]>(sc[i]>0?fl:only)&&allowed(D[i],agSel,P)) order.push(i);   /* a page found only by meaning must be a close match */
+      order.sort((a,b)=>sem.best[b]-sem.best[a]);
+      /* scores, not only places, are merged: a page that clearly wins on its words keeps its lead */
+      const W=opts.semWeight!=null?opts.semWeight:(isQuestion(P.raw)||res.length<5?Wd:(mini?MINI_W2:0)), fused=new Map(), top=res.length?res[0][1]:1;
+      const sTop=order.length?sem.best[order[0]]:1, sn=(i)=>Math.max(0,(sem.best[i]-fl)/Math.max(1e-6,sTop-fl));
+      res.slice(0,300).forEach(([i,s])=>fused.set(i,s/top+W*sn(i)));
+      order.slice(0,200).forEach((i)=>{ if(!fused.has(i)) fused.set(i,W*sn(i)); });
+      const lex=new Map(res.map(([i,s])=>[i,s])), out=[...fused].sort((a,b)=>b[1]-a[1]), f0=out.length?out[0][1]:1;
+      const merged=out.map(([i,f])=>[i,top*f/f0]); for(const [i,s] of res) if(!fused.has(i)) merged.push([i,Math.min(s,top*0.01)]);
+      res.length=0; merged.forEach((x)=>res.push(x)); res.sort((a,b)=>b[1]-a[1]);
+      res.sem=sem; res.lex=lex;
+    }
+  }
+  /* a most asked question: the sections that answer it come first (the agency named in the search first) */
+  FAQ_AGSEL=agSel; const fq=opts.faq===false?null:faqMatch(P);
+  if(fq){ let pins=fq.ids.filter(i=>allowed(D[i],agSel,P)); if(P.ag.size) pins=pins.filter(i=>P.ag.has(D[i].a)).concat(pins.filter(i=>!P.ag.has(D[i].a)));
+    /* a section whose heading is exactly what was typed ("disputed derogatory credit accounts") stays first, the pinned ones after it */
+    /* (not an FHA Title I chapter, and not over a pinned section of the same guide) */
+    const t0=res.length?res[0][0]:null; if(pins.length&&t0!=null&&!(P.ag.size&&!P.ag.has(D[t0].a))&&!/Property Improvement Loan Program|Manufactured Home Loan Program|Title I /.test(D[t0].t)&&(pins.includes(t0)||!pins.some(i=>D[i].a===D[t0].a))){ const last=D[t0].t.split('>').pop().replace(/\([^)]*\)|^\s*[A-Za-z0-9]{1,4}\.\s/g,' '), tt=faqToks(faqWords(last)), qt=faqToks(P.toks.flatMap(w=>faqWords(w))); if(qt.length>=2&&qt.every(w=>tt.includes(w))&&tt.every(w=>qt.includes(w))){ pins=[t0].concat(pins.filter(i=>i!==t0)); res.faqHead=t0; } }
+    if(pins.length){ const top=res.length?res[0][1]:1, have=new Set(pins), rest=res.filter(([i])=>!have.has(i)); res.length=0; pins.forEach((i,k)=>res.push([i,top*(1.5-0.01*k)])); rest.forEach(x=>res.push(x)); res.faq=fq.f.q; } }
+  return {P,res,did:didMean.length?didMean:null,miss,sem,faq:res.faq||null};
+}
+/* a question (how / can / does ..., a question mark, or a long sentence) is matched by meaning as well as words; a few
+   keywords or a section title is matched by its words, where meaning only adds noise */
+function isQuestion(raw){ const w=String(raw).trim().split(/\s+/); return /\?\s*$/.test(raw)||/^(how|what|when|where|who|why|which|can|could|does|do|did|is|are|should|must|may|will|if)\b/i.test(raw)||(w.length>=6&&w.filter(x=>STOP.has(x.toLowerCase())).length>=2); }
+function allowed(d,agSel,P){
+  if(!agSel.has(d.a)) return false;
+  if(P.only.size&&!P.only.has(d.a)) return false;
+  if(P.phrases.length||P.not.length){ const low=d._n||(d._n=(d._l+' '+(d.x||'')).toLowerCase().replace(/\s+/g,' '));
+    if(P.phrases.some(p=>!low.includes(p))) return false;
+    if(P.not.some(w=>new RegExp('(?<![a-z0-9])'+esre(w)+'(?![a-z0-9])').test(low))) return false; }
+  return true;
+}
+/* ============ meaning search (data/semantic.js, built by build_semantic.js) ============ */
+let SEM=null, SEM_W=0.5, SEM_ONLY=0.6;
+/* MiniLM: passages read once by build_minilm.mjs (data/minilm.js); the page reads the question with the same model.
+   QV holds the questions already read (text -> 384 numbers). MINI_W: weight for questions; MINI_W2: for keyword searches. */
+let MINI=null, MINI_W=2, MINI_W2=0, MINI_ONLY=0.5, MINI_FL=0.15, MINI_TW=0.3; const QV=new Map();
+function miniSig(n){ let h=5381; for(let j=0;j<(n==null?N:n);j++){ const s=D[j].t||''; for(let i=0;i<s.length;i++) h=((h*33)^s.charCodeAt(i))>>>0; } return h; }
+function miniText(q){ const r=run(q,new Set(['Fannie','Freddie','FHA','VA','Other']),{sem:false}); let s=String(q);
+  if(r.did) for(const [a,b] of r.did) if(!/[0-9]/.test(a)) s=s.replace(new RegExp('(^|[^a-z0-9])'+esre(a)+'(?![a-z0-9])','gi'),(m,p)=>p+b);
+  /* shorthand the guides spell out (crypto: virtual currency; dti: debt-to-income) is spelled out for the model too */
+  const ex=[]; for(const w of tok(s)) if(SYN[w]) for(const x of SYN[w]) if(ex.length<4&&!ex.includes(x)) ex.push(x);
+  return ex.length?s+' ('+ex.join(', ')+')':s; }
+/* an everyday English word the guides do not use (kids, visa, fired) is left as typed, not made into a guide word (bids,
+   via, filed): MiniLM's list of 21,000 whole words, in data/minilm.js. Without it every unknown word may be corrected. */
+let ENG=null; function realWord(w){ if(!ENG){ const s=window.GL&&window.GL.mini&&window.GL.mini.words; if(!s) return false; ENG=new Set(s.split(' ')); }
+  const one=(p)=>ENG.has(p)||(p.length>4&&(ENG.has(p.replace(/(es|s|ed|d|ing)$/,''))||ENG.has(p.replace(/s$/,''))));
+  return w.split(/[-']/).filter(Boolean).every(one); }
+function qkey(s){ return String(s).trim().toLowerCase().replace(/\s+/g,' '); }
+function miniLoad(){ if(MINI) return MINI; const s=window.GL&&window.GL.mini; if(!s) return null;
+  /* the recent agency changes (assets/guidelines/updates.js, each with a date: ud) come after the entries it was built for */
+  if(s.n!=null&&(s.n>N||s.sig!==miniSig(s.n)||D.slice(s.n).some(d=>!d.ud))){ console.warn('data/minilm.js is for another copy of the guides: run node build_minilm.mjs'); return null; }
+  MINI={n:s.n==null?N:s.n, dim:s.dim, model:s.model, P:new Int8Array(b64u8(s.P).buffer), T:s.T?new Int8Array(b64u8(s.T).buffer):null, doc:new Int32Array(b64u8(s.doc).buffer), at:new Int32Array(b64u8(s.at).buffer)}; return MINI; }
+function miniRank(qv){ const S=MINI, K=S.dim, n=S.doc.length, P=S.P; let nq=0; for(let k=0;k<K;k++) nq+=qv[k]*qv[k]; nq=Math.sqrt(nq)*127||1;
+  const best=new Float32Array(N).fill(-1), at=new Int32Array(N).fill(-1);
+  const b2=new Float32Array(N).fill(-1);
+  for(let c=0;c<n;c++){ let s=0; const o=c*K; for(let k=0;k<K;k++) s+=qv[k]*P[o+k]; s/=nq; const d=S.doc[c]; if(s>best[d]){ b2[d]=best[d]; best[d]=s; at[d]=S.at[c]; } else if(s>b2[d]) b2[d]=s; }
+  /* a long section has many passages and so many chances: it is scored by its two closest passages, a short one by its one */
+  for(let d=0;d<N;d++) if(b2[d]>-1) best[d]=(best[d]+b2[d])/2;
+  /* and its title, read on its own, counts for 30% */
+  if(S.T&&S.T.length>=S.n*K) for(let d=0;d<S.n;d++){ if(best[d]<=-1) continue; let s=0; const o=d*K; for(let k=0;k<K;k++) s+=qv[k]*S.T[o+k]; best[d]=(1-MINI_TW)*best[d]+MINI_TW*s/nq; }
+  return {best,at,mini:true}; }
+function b64u8(b){ if(typeof atob==='function'){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } return new Uint8Array(Buffer.from(b,'base64')); }
+function semLoad(){ if(SEM) return SEM; const s=window.GL&&window.GL.sem; if(!s) return null;
+  SEM={K:s.K, tix:new Map(s.terms.map((w,i)=>[w,i])), idf:s.idf, W:new Int8Array(b64u8(s.W).buffer), Ws:new Float32Array(b64u8(s.Ws).buffer), P:new Int8Array(b64u8(s.P).buffer), doc:new Int32Array(b64u8(s.doc).buffer), at:new Int32Array(b64u8(s.at).buffer)};
+  return SEM; }
+function semRank(words){ const S=SEM, K=S.K, q=new Float32Array(K); let used=0;
+  for(const w of new Set(words)){ if(STOP.has(w)) continue; const t=S.tix.get(w); if(t==null) continue; used++; const wt=S.idf[t]*S.Ws[t], o=t*K; for(let k=0;k<K;k++) q[k]+=wt*S.W[o+k]; }
+  if(!used) return null; let nq=0; for(let k=0;k<K;k++) nq+=q[k]*q[k]; nq=Math.sqrt(nq)*127||1;
+  const best=new Float32Array(N).fill(-1), at=new Int32Array(N).fill(-1), n=S.doc.length;
+  for(let c=0;c<n;c++){ let s=0; const o=c*K; for(let k=0;k<K;k++) s+=q[k]*S.P[o+k]; s/=nq; const d=S.doc[c]; if(s>best[d]){ best[d]=s; at[d]=S.at[c]; } }
+  return {best,at}; }
+
+/* ============ snippets / answers ============ */
+function terms(P){ const s=new Set(); P.toks.forEach(t=>{s.add(t); if(SYN[t]) SYN[t].forEach(x=>tok(x).forEach(w=>s.add(w)));}); (P.exp||[]).forEach(w=>s.add(w)); (P.phrases||[]).forEach(w=>s.add(w)); return [...s].filter(t=>t.length>1&&!STOP.has(t)); }
+function curTerms(){return lastRun?terms(lastRun.P):[]}
+function hl(text,tl){ let h=esc(text); if(!tl.length) return h; const re=new RegExp('(?<![a-z0-9])('+tl.map(esre).sort((a,b)=>b.length-a.length).join('|')+')','gi'); return h.replace(re,'<mark>$1</mark>'); }
+function snippet(d,tl,len=260){ const x=d.x||''; const low=x.toLowerCase(); let best=-1,bc=-1;
+  const hits=[]; for(const t of tl){ let p=low.indexOf(t); let c=0; while(p>=0&&c<3){hits.push(p);p=low.indexOf(t,p+t.length);c++;} }
+  hits.sort((a,b)=>a-b); for(const h of hits){ let c=0; for(const g of hits) if(g>=h-60&&g<=h+len-60) c++; if(c>bc){bc=c;best=h;} }
+  /* found by meaning, few of the typed words: show the passage that matched */
+  const sm=lastRun&&lastRun.sem; if(bc<2&&sm&&d._i!=null&&sm.at[d._i]>=0){ const re=/[A-Za-z0-9]+/g; let k=0,m; while((m=re.exec(x))&&k<sm.at[d._i]) k++; if(m){ best=m.index+70; } }
+  const st=Math.max(0,(best<0?0:best-70)); let sn=x.slice(st,st+len).replace(/\s+/g,' '); return (st>0?'… ':'')+sn+(st+len<x.length?' …':''); }
+function bestAnswer(res,P,n=3){ const tl=terms(P); if(!res.length||!tl.length) return null; const out=[];
+  for(const [i] of res.slice(0,2)){ const d=D[i]; const sents=(d.x||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>45&&s.length<420);
+    const scored=sents.map((s,ix)=>{const l=s.toLowerCase(); let c=0; for(const t of tl) if(l.includes(t)) c+=1; return {s,ix,c}}).filter(o=>o.c>=Math.min(2,tl.length)).sort((a,b)=>b.c-a.c||a.ix-b.ix).slice(0,n).sort((a,b)=>a.ix-b.ix);
+    if(scored.length){ out.push({d,i,lines:scored.map(o=>o.s)}); } if(out.length) break; }
+  return out[0]||null; }
+
+/* ============ UI state ============ */
+let agSel=new Set(LS.get('gl-ag',['Fannie','Freddie','FHA','VA','Other'])); let mode=LS.get('gl-mode','local'); let cur=null; let lastQ=''; let lastRun=null;
+let hist=LS.get('gl-hist',[]); const KEY={get(){try{return sessionStorage.getItem('gl-key')||localStorage.getItem('gl-key')||''}catch(e){return ''}},kept(){try{return !!localStorage.getItem('gl-key')}catch(e){return false}},
+  set(k,keep){try{k?sessionStorage.setItem('gl-key',k):sessionStorage.removeItem('gl-key')}catch(e){} try{k&&keep?localStorage.setItem('gl-key',k):localStorage.removeItem('gl-key')}catch(e){}}};
+let cfg=Object.assign({model:'claude-haiku-5-5',auto:'click',web:'0',max:700},LS.get('gl-cfg',{})); if(cfg.key){KEY.set(cfg.key,true);} cfg.key=KEY.get(); LS.set('gl-cfg',Object.assign({},cfg,{key:undefined})); let tokUsed=LS.get('gl-tok',{in:0,out:0});
+function linkLabel(d){return d.a==='Fannie'?'View in Selling Guide':d.a==='Freddie'?'View in Freddie Guide':d.a==='FHA'?'View in HUD 4000.1 (PDF)':d.a==='VA'?'View on VA site':'View official source'}
+function cite(d){return AGCOL[d.a]+' '+(d.s?d.s+' - ':'')+d.t+' - '+d.u}
+
+function stats(){ const c={}; D.forEach(d=>{ if(!d.ud) c[d.a]=(c[d.a]||0)+1; }); const parts=Object.entries(c).map(([k,v])=>`${AGCOL[k]||k}: ${v.toLocaleString()} ${k==='FHA'?'pages':'sections'}`);
+  const built=Object.values(META).map(m=>m.built).filter(Boolean).sort().pop();
+  if(UPD.length) parts.push(UPD.length+' recent changes');
+  $('#stats').innerHTML=(typeof updDue==='function'&&updDue()?'<b class="due">Guides over 6 months old &mdash; run refresh.bat or check for changes on the start screen.</b> ':'')+'Indexed locally &mdash; '+(parts.join(' &middot; ')||'nothing loaded')+(built?' &middot; built '+built:'')+(FE?' &middot; meaning search: MiniLM model ('+MINI.doc.length.toLocaleString()+' passages)':MSTATE==='loading'?' &middot; meaning search on, loading the MiniLM model…':SEM?' &middot; meaning search on ('+SEM.doc.length.toLocaleString()+' passages)':'')+' &middot; tokens used: '+(tokUsed.in+tokUsed.out).toLocaleString();
+  let w=''; if(!c.Fannie) w+='Fannie Mae data not found. Run <b>refresh.bat</b> (or <code>python crawl_fannie.py</code> then <code>python build_index.py</code>) to download the Selling Guide copy. ';
+  if(!c.FHA) w+='FHA data not found. Run <b>refresh.bat</b> to download HUD 4000.1. ';
+  $('#warn').innerHTML=w?'<div class="warn">'+w+'</div>':''; }
+
+function setMode(m){ mode=m; LS.set('gl-mode',m); $$('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); renderPanels(); }
+function renderPanels(){ const q=lastQ; const w=$('#webp'), a=$('#aip');
+  w.style.display=(mode==='web'&&q)?'block':'none'; a.style.display=(mode==='ai'&&q)?'block':'none';
+  if(mode==='web'&&q) w.innerHTML=webHTML(q);
+  if(mode==='ai'&&q) aiPanel(q); }
+const SITES={Fannie:["selling-guide.fanniemae.com"],Freddie:["guide.freddiemac.com"],FHA:["hud.gov","portal.hud.gov"],VA:["benefits.va.gov","va.gov","knowva.ebenefits.va.gov"],Other:["consumerfinance.gov","fhfa.gov","rd.usda.gov"]};
+function webURL(q,ags,eng){ const sites=[...ags].flatMap(a=>SITES[a]||[]); const qq=q+(sites.length?' ('+sites.map(s=>'site:'+s).join(' OR ')+')':'');
+  return eng==='ddg'?'https://duckduckgo.com/?q='+encodeURIComponent(qq):eng==='bing'?'https://www.bing.com/search?q='+encodeURIComponent(qq):'https://www.google.com/search?q='+encodeURIComponent(qq); }
+function webHTML(q){ let h='<div class="lbl">Free web search (no tokens) &mdash; opens official-site searches in a new tab</div><div style="margin:8px 0">';
+  for(const a of ['Fannie','Freddie','FHA','VA','Other']) h+=`<a class="btn" target="_blank" rel="noopener" href="${esc(webURL(q,[a],'g'))}">${AGCOL[a]} site</a>`;
+  h+=`<a class="btn pri" target="_blank" rel="noopener" href="${esc(webURL(q,agSel,'g'))}">All selected &middot; Google</a><a class="btn" target="_blank" rel="noopener" href="${esc(webURL(q,agSel,'ddg'))}">DuckDuckGo</a><a class="btn" target="_blank" rel="noopener" href="${esc(webURL(q,agSel,'bing'))}">Bing</a></div>`;
+  h+='<div class="note">Site-restricted searches. VA text is not stored offline, so use these for VA. Always confirm the effective date on the official page.</div>'; return h; }
+
+/* ============ results ============ */
+function render(q){ lastQ=q; const t0=performance.now(); const r=run(q,agSel); lastRun=r; const box=$('#results');
+  if(!q.trim()){ box.innerHTML='<div class="empty">Type to search. Press <kbd>/</kbd> to focus the search box.</div>'; renderPanels(); return; }
+  const tl=terms(r.P); let h='';
+  const top=r.res.slice(0,30); const ms=(performance.now()-t0).toFixed(0);
+  if(r.did) h+=`<p class="meta">Showing results for <b>${r.did.map(x=>esc(x[1])).join(', ')}</b> (searched instead of ${r.did.map(x=>esc(x[0])).join(', ')}).</p>`;
+  const ba=bestAnswer(r.res,r.P); if(ba){ h+=`<div class="ans"><h3>Best match answer (from the guide, no AI)</h3>${ba.lines.map(l=>'<p>'+hl(l,tl)+'</p>').join('')}<div class="act"><span class="badge b-${ba.d.a}">${AGCOL[ba.d.a]}</span><span class="sec">${esc(ba.d.s)}</span><a class="btn" href="${esc(ba.d.u)}" target="_blank" rel="noopener">${linkLabel(ba.d)} &#8599;</a><button class="btn" data-open="${ba.i}">Read here</button></div></div>`; }
+  const rel=r.res.filter(x=>x[1]>=r.res[0][1]*.25).length;
+  h+=`<div class="meta" style="margin-bottom:8px">${rel.toLocaleString()} relevant result${rel===1?'':'s'} (of ${r.res.length.toLocaleString()} partial matches) &middot; ${ms} ms${r.res.length>30?' &middot; top 30 shown':''}</div>`;
+  if(!top.length){ h+='<div class="empty">No local match. '+(mode==='local'?'Switch to <b>+ Web</b> (free) or <b>+ AI</b> (tokens) above.':'Try the web or AI panel above.')+'</div>'; }
+  top.forEach(([i,s])=>{ const d=D[i]; h+=`<div class="res" data-i="${i}"><span class="badge b-${d.a}">${AGCOL[d.a]}</span><span class="sec">${esc(d.s||'')}</span>${udTag(d)}<h4>${hl(d.t,tl)}</h4><div class="sn">${hl(snippet(d,tl),tl)}</div><div class="act"><button class="btn" data-open="${i}">Read here</button><a class="btn pri" href="${esc(d.u)}" target="_blank" rel="noopener">${linkLabel(d)} &#8599;</a><button class="btn" data-cite="${i}">Copy cite</button></div></div>`; });
+  box.innerHTML=h; renderPanels();
+  if(mode==='ai'&&cfg.auto==='auto'&&cfg.key&&(!top.length||top[0][1]<3)) askAI(q); }
+
+function openDoc(i,tl){ const d=D[i]; cur=i; tl=tl||curTerms();
+  $('#reader').innerHTML=`<div class="hd"><span class="badge b-${d.a}">${AGCOL[d.a]}</span><span class="sec">${esc(d.s||'')}</span>${udTag(d)}<h2>${esc(d.t)}</h2>${d.ud?`<div class="meta">Announced ${udDate(d.ud)} &middot; takes effect: ${esc(d.ue||'see the source')}</div>`:''}<div class="act"><a class="btn pri" href="${esc(d.u)}" target="_blank" rel="noopener">${linkLabel(d)} &#8599;</a><button class="btn" id="rCopy">Copy text</button><button class="btn" id="rCite">Copy cite</button><button class="btn" id="rPrev">&larr; Prev</button><button class="btn" id="rNext">Next &rarr;</button></div></div><div id="rbody">${hl(d.x||'(No offline text for this entry. Use the official link above.)',tl)}</div>`;
+  $('#rCopy').onclick=()=>copy(d.x||''); $('#rCite').onclick=()=>copy(cite(d));
+  const step=dir=>{ let j=i+dir; while(j>=0&&j<N&&D[j].a!==d.a) j+=dir; if(j>=0&&j<N) openDoc(j,tl); }; $('#rPrev').onclick=()=>step(-1); $('#rNext').onclick=()=>step(1);
+  const m=$('#rbody mark'); if(m) m.scrollIntoView({block:'center'}); $$('.res').forEach(e=>e.classList.toggle('sel',+e.dataset.i===i)); }
+function copy(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}); }
+
+/* ============ autocomplete ============ */
+let acItems=[], acIx=-1;
+/* the most asked questions shown first: on the start screen, and in the box before anything is typed */
+const FAQ_TOP=['How much down payment do I need?','What is the minimum credit score for a mortgage?','What is required to document gift funds?','What is the maximum debt-to-income ratio?','How long after bankruptcy can I get a mortgage?','How do I remove mortgage insurance?','How many months of reserves do I need?','How much can the seller pay toward closing costs?','What is required for a student loan monthly debt obligation?','How is rental income calculated?','How long do I need to be self-employed to qualify?','What are the FHA Minimum Decision Credit Score (MDCS) requirements?'];
+function faqFind(low,toks){ return FAQ.filter(f=>{ const all=[f.q].concat(f.k||[]).map(s=>s.toLowerCase()); return all.some(s=>s.includes(low))||(toks.length&&toks.every(t=>all.some(s=>s.split(/[^a-z0-9]+/).some(w=>w.startsWith(t))))); }); }
+function suggest(q){ const out=[]; const raw=q.trim(); if(raw.length<1){ const hs=hist.slice(0,5).map(t=>({g:'Recent',k:t,run:t})); return hs.concat(FAQ_TOP.slice(0,6).map(t=>({g:'Most asked',k:t,run:t}))); }
+  const low=raw.toLowerCase(); const toks=tok(raw);
+  const hs=hist.filter(h=>h.toLowerCase().includes(low)&&h.toLowerCase()!==low).slice(0,3).map(t=>({g:'Recent',k:t,run:t})); out.push(...hs);
+  if(raw.length>=2) out.push(...faqFind(low,toks).slice(0,4).map(f=>({g:'Most asked',k:f.q,run:f.q})));
+  const cn=CANNED.filter(c=>c.toLowerCase().includes(low)||toks.every(t=>c.toLowerCase().includes(t))).slice(0,4).map(t=>({g:'Popular questions',k:t,run:t})); out.push(...cn);
+  if(ready&&toks.length){ const last=toks[toks.length-1]; const ex=expandPrefix(last).filter(w=>w!==last).sort((a,b)=>post.get(b).length-post.get(a).length).slice(0,3);
+    ex.forEach(w=>out.push({g:'Complete',k:toks.slice(0,-1).concat(w).join(' '),run:toks.slice(0,-1).concat(w).join(' ')})); }
+  if(ready&&toks.length){ const sc=[]; const codeish=/\d/.test(raw)&&/^[a-z0-9.\-\s]+$/i.test(raw);
+    for(let i=0;i<N;i++){ const d=D[i]; if(!agSel.has(d.a)) continue; const l=d._l; let s=0;
+      if(d.s&&codeish&&d.s.toLowerCase().replace(/\s+/g,'').startsWith(raw.toLowerCase().replace(/\s+/g,''))) s+=10;
+      let all=true; for(const t of toks){ if(l.includes(t)) s+=l.startsWith(t)?3:2; else {all=false;} } if(all&&toks.length) s+=5; if(l.includes(low)) s+=6; if(s>=5) sc.push([i,s]); }
+    sc.sort((a,b)=>b[1]-a[1]); sc.slice(0,6).forEach(([i])=>out.push({g:'Sections',k:D[i].t,m:AGCOL[D[i].a]+' '+(D[i].s||''),doc:i})); }
+  return out; }
+function showAC(){ const q=$('#q').value; acItems=suggest(q); acIx=-1; const el=$('#ac'); if(!acItems.length){el.style.display='none';return}
+  let h='',g=''; acItems.forEach((it,i)=>{ if(it.g!==g){g=it.g;h+=`<div class="grp">${esc(g)}</div>`} h+=`<div class="it" data-ix="${i}"><span class="k">${esc(it.k)}</span><span class="m">${esc(it.m||'')}</span></div>`; });
+  el.innerHTML=h; el.style.display='block'; }
+function hideAC(){ $('#ac').style.display='none'; acIx=-1; }
+function pick(i){ const it=acItems[i]; if(!it) return; hideAC(); if(it.doc!=null){ openDoc(it.doc,curTerms()); } else { $('#q').value=it.run; go(); } }
+function remember(q){ q=q.trim(); if(q.length<3) return; hist=[q].concat(hist.filter(h=>h.toLowerCase()!==q.toLowerCase())).slice(0,20); LS.set('gl-hist',hist); }
+let tmr; function go(){ clearTimeout(tmr); const q=$('#q').value; $('#clr').style.display=q?'block':'none'; if(q.trim().length>=3) remember(q); render(q); }
+
+/* ============ AI (tokens only on click) ============ */
+function aiPanel(q){ const a=$('#aip'); const est=Math.round((q.length+ctxFor().length+400)/4);
+  a.innerHTML=`<div class="lbl">AI answer &mdash; uses tokens only when you press the button</div><div class="act" style="margin:8px 0"><button class="btn pri" id="askBtn">Ask AI (${esc(cfg.model.replace('claude-',''))})</button><span class="tok">Input estimate: ~${est.toLocaleString()} tokens${cfg.web==='1'?' + web search':''} &middot; this session total: ${(tokUsed.in+tokUsed.out).toLocaleString()}</span></div><div id="aiout" class="aiout"></div>${cfg.key?'':'<div class="note">Add your Anthropic API key in Settings first.</div>'}`;
+  $('#askBtn').onclick=()=>askAI(q); }
+function ctxFor(){ if(!lastRun) return ''; return lastRun.res.slice(0,5).map(([i],n)=>{const d=D[i]; return `[${n+1}] ${AGCOL[d.a]} ${d.s||''} - ${d.t}\nURL: ${d.u}\n${(d.x||'').slice(0,1800)}`}).join('\n\n'); }
+function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s)<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+async function askAI(q){ if(!cfg.key){ $('#dlg').showModal(); return; } const out=$('#aiout')||(()=>{setMode('ai');return $('#aiout')})(); if(!out) return;
+  out.innerHTML='<div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div>';
+  const sys="You are a mortgage guideline assistant for loan officers and underwriters. Answer concisely. Use the provided guide excerpts as the primary source and cite them by agency, section code and URL. If the excerpts do not answer the question, say so"+(cfg.web==='1'?" and use web search of official sources (fanniemae.com, freddiemac.com, hud.gov, va.gov, consumerfinance.gov)":" and say what to look up")+". Flag anything time-sensitive (limits, fees, rates) as 'verify current'. Never invent section numbers or figures.";
+  const body={model:cfg.model,max_tokens:Math.max(200,+cfg.max||700),system:sys,messages:[{role:'user',content:`Question: ${q}\n\nLocal guide excerpts:\n${ctxFor()||'(none found)'}`}]};
+  if(cfg.web==='1') body.tools=[{type:wsTool(cfg.model),name:'web_search',max_uses:3}];
+  try{ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||r.status);
+    const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n'); out.innerHTML=md(txt||'(empty answer)');
+    if(j.usage){ tokUsed.in+=j.usage.input_tokens||0; tokUsed.out+=j.usage.output_tokens||0; LS.set('gl-tok',tokUsed); out.insertAdjacentHTML('beforeend',`<div class="tok" style="margin-top:8px">Used ${j.usage.input_tokens} in / ${j.usage.output_tokens} out tokens.</div>`); stats(); }
+  }catch(e){ out.innerHTML='<div class="warn">AI request failed: '+esc(e.message)+'</div>'; } }
+
+/* ============ wire up ============ */
+$('#q').addEventListener('input',()=>{ $('#clr').style.display=$('#q').value?'block':'none'; showAC(); clearTimeout(tmr); tmr=setTimeout(()=>render($('#q').value),120); });
+$('#q').addEventListener('keydown',e=>{ const n=acItems.length; if(e.key==='ArrowDown'&&n){e.preventDefault();acIx=(acIx+1)%n;} else if(e.key==='ArrowUp'&&n){e.preventDefault();acIx=(acIx-1+n)%n;} else if(e.key==='Enter'){ if(acIx>=0){e.preventDefault();pick(acIx);} else {hideAC();go();} return;} else if(e.key==='Escape'){hideAC();return;} else return;
+  $$('#ac .it').forEach((el,i)=>el.classList.toggle('on',i===acIx)); });
+$('#q').addEventListener('focus',showAC);
+$('#ac').addEventListener('mousedown',e=>{ const it=e.target.closest('.it'); if(it){e.preventDefault();pick(+it.dataset.ix);} });
+document.addEventListener('click',e=>{ if(!e.target.closest('.sw')) hideAC(); });
+$('#clr').onclick=()=>{$('#q').value='';go();$('#q').focus();};
+document.addEventListener('keydown',e=>{ if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus();} });
+$('#results').addEventListener('click',e=>{ const fb=e.target.closest('[data-faq]'); if(fb){ $('#q').value=fb.dataset.faq; go(); return; } });
+$('#results').addEventListener('click',e=>{ const o=e.target.closest('[data-open]'); if(o){openDoc(+o.dataset.open,curTerms());return;} const c=e.target.closest('[data-cite]'); if(c){copy(cite(D[+c.dataset.cite]));c.textContent='Copied';return;}
+  if(e.target.closest('a')) return; const r=e.target.closest('.res'); if(r) openDoc(+r.dataset.i,curTerms()); });
+$$('.chip').forEach(b=>{ b.classList.toggle('on',agSel.has(b.dataset.ag)); b.onclick=()=>{ const a=b.dataset.ag; if(agSel.has(a)&&agSel.size>1) agSel.delete(a); else agSel.add(a); b.classList.toggle('on',agSel.has(a)); LS.set('gl-ag',[...agSel]); render($('#q').value); }; });
+$$('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('#bTheme').onclick=()=>{ const r=document.documentElement; const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches; r.dataset.theme=dark?'light':'dark'; LS.set('gl-theme',r.dataset.theme); try{localStorage.setItem('gl-theme',r.dataset.theme)}catch(e){} };
+$('#bSet').onclick=()=>{ $('#sKey').value=cfg.key; $('#sKeep').checked=KEY.kept(); $('#sModel').value=cfg.model; $('#sAuto').value=cfg.auto; $('#sWeb').value=cfg.web; $('#sMax').value=cfg.max; $('#sMini').checked=miniOn(); $('#dlg').showModal(); };
+$('#sClose').onclick=()=>$('#dlg').close();
+$('#sSave').onclick=()=>{ cfg={key:$('#sKey').value.trim(),model:$('#sModel').value,auto:$('#sAuto').value,web:$('#sWeb').value,max:+$('#sMax').value||700}; KEY.set(cfg.key,$('#sKeep').checked); LS.set('gl-cfg',Object.assign({},cfg,{key:undefined})); const mo=$('#sMini').checked; if(mo!==miniOn()){ LS.set('gl-mini',mo?1:0); if(mo) loadMeaning(true); else { FE=null; QV.clear(); MSTATE='off'; stats(); render($('#q').value); } } $('#dlg').close(); renderPanels(); };
+$('#q').focus();
+$('#stats').textContent='Building search index…';
+setTimeout(()=>{ build(); stats(); setMode(mode); const p=new URLSearchParams(location.search).get('q'); if(p){$('#q').value=p;go();} loadMeaning(); },20);
+/* meaning search: data/semantic.js (2 MB) loads in the background after the page is ready; questions are then matched by
+   meaning as well as by words. It is built from the guides on this computer; nothing is downloaded from anywhere else. */
+function loadMeaning(now){ const f=document.querySelector('script[src*="fannie.js"]'); if(!f) return;
+  const add=(name,cb)=>{ const sc=document.createElement('script'); sc.src=f.src.replace(/fannie\.js(\?.*)?$/,name+'$1'); sc.onload=cb; sc.onerror=()=>{ if(name==='minilm.js'){ MSTATE='off'; stats(); } }; document.head.appendChild(sc); };
+  const again=()=>{ const q=$('#q').value; if(q.trim()) render(q); };
+  const mini=()=>{ if(miniOn()&&!FE&&MSTATE!=='loading'){ MSTATE='loading'; stats(); const m=()=>{ if(miniLoad()) modelLoad().then(()=>{ stats(); again(); }); else { MSTATE='off'; stats(); } }; if(window.GL&&GL.mini) m(); else add('minilm.js',m); } };
+  /* 57.54: the MiniLM model and its runtime (about 16 MB, and a second of work on a phone) load with the first question - typed,
+     a most-asked question or a topic - not with every visit; the meaning search built from the guides answers until then */
+  const go2=()=>{ if(!(window.GL&&GL.sem)) add('semantic.js',()=>{ semLoad(); stats(); again(); }); whenAsked(mini,now); };
+  (window.requestIdleCallback||((cb)=>setTimeout(cb,600)))(go2,{timeout:2500}); }
+function whenAsked(fn,now){ if(now||whenAsked.done||$('#q').value.trim()){ whenAsked.done=1; return fn(); } whenAsked.fn=fn; if(whenAsked.armed) return; whenAsked.armed=1;
+  const on=(e)=>{ if(whenAsked.done) return; if(e.type==='input'?e.target.id!=='q':!(e.target.closest&&e.target.closest('[data-faq],[data-q]'))) return; whenAsked.done=1; whenAsked.fn(); };
+  document.addEventListener('input',on,true); document.addEventListener('click',on,true); }
+/* MiniLM (all-MiniLM-L6-v2) through transformers.js: the code from jsDelivr and the model from Hugging Face, both kept by the
+   browser after the first time. Only the model is downloaded; the questions are read on this computer and not sent anywhere.
+   Turned off in Settings, or if it cannot load (offline), the meaning search built from the guides is used instead. */
+const TJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+let FE=null, FE0=null, MSTATE='off', feP=null;   /* FE: in use; FE0: loaded (kept when the setting is turned off and on again) */
+function miniOn(){ return LS.get('gl-mini',1)!==0; }
+function modelLoad(){
+  if(!feP) feP=import(TJS).then(async(T)=>{ T.env.allowLocalModels=false; const fe=await T.pipeline('feature-extraction',MINI.model,{dtype:'q8',device:'wasm'}); await fe('warm up',{pooling:'mean',normalize:true}); FE0=fe; })
+    .catch((e)=>{ console.warn('MiniLM model not loaded, using the built-in meaning search:',e&&e.message); MSTATE='failed'; feP=null; });
+  return feP.then(()=>{ if(FE0&&miniOn()){ FE=FE0; MSTATE='on'; } }); }
+async function embedQ(q){ const o=await FE(miniText(q),{pooling:'mean',normalize:true}); return Int8Array.from(o.data,(x)=>Math.max(-127,Math.min(127,Math.round(x*127)))); }
+
+/* ============ more ways to search (search tips, compare, saved, related, find, voice, keys, links) ============ */
+const docKey=d=>d.a+'|'+(d.s||'')+'|'+d.t;
+let keyIx=null; const byKey=k=>{ if(!keyIx){ keyIx=new Map(); D.forEach((d,i)=>keyIx.set(docKey(d),i)); } return keyIx.get(k); };
+let saved=LS.get('gl-saved',[]), seen=LS.get('gl-seen',[]), view=LS.get('gl-view','list');
+const isSaved=i=>saved.includes(docKey(D[i]));
+function toggleSave(i){ const k=docKey(D[i]); saved=isSaved(i)?saved.filter(x=>x!==k):[k].concat(saved).slice(0,200); LS.set('gl-saved',saved); }
+function cardHTML(i,tl,extra){ const d=D[i]; return `<div class="res" data-i="${i}" tabindex="0"><span class="badge b-${d.a}">${AGCOL[d.a]}</span><span class="sec">${esc(d.s||'')}</span>${udTag(d)}${isSaved(i)?' <span class="star on" title="Saved">&#9733;</span>':''}<h4>${hl(d.t,tl)}</h4>${extra||`<div class="sn">${hl(snippet(d,tl),tl)}</div>`}<div class="act"><button class="btn" data-open="${i}">Read here</button><a class="btn pri" href="${esc(d.u)}" target="_blank" rel="noopener">${linkLabel(d)} &#8599;</a><button class="btn" data-cite="${i}">Copy citation</button></div></div>`; }
+function listHTML(title,ids,note){ return `<div class="lbl" style="margin-bottom:8px">${esc(title)}</div>`+(ids.length?ids.map(i=>cardHTML(i,[])).join(''):`<div class="empty">${note}</div>`); }
+function showSaved(){ const ids=saved.map(byKey).filter(i=>i!=null); $('#results').innerHTML=listHTML('Saved sections ('+ids.length+')',ids,'Nothing saved yet. Open a section and press &#9734; Save.'); }
+function homeHTML(){ const ids=seen.map(byKey).filter(i=>i!=null).slice(0,6);
+  const b=(q)=>`<button class="faqb" data-faq="${esc(q)}">${esc(q)}</button>`, rest=FAQ.map(f=>f.q).filter(q=>!FAQ_TOP.includes(q));
+  return '<div class="empty">Type to search, or pick a topic above. Press <kbd>/</kbd> to search, <kbd>&darr;</kbd> to move through results.</div>'+(ids.length?listHTML('Recently read',ids,''):'')+
+    `<div class="lbl" style="margin:14px 0 8px">Most asked questions</div><div class="faql">${FAQ_TOP.map(b).join('')}</div>`+
+    `<details class="faqd"><summary>All ${FAQ.length} most asked questions</summary><div class="faql">${rest.map(b).join('')}</div></details>`+
+    '<p class="note">From Fannie Mae&rsquo;s top trending Selling Guide FAQs, HUD&rsquo;s FHA FAQs and the questions borrowers ask most. Each opens the sections that answer it first.</p>'+chgHTML()+updHTML(); }
+/* recent agency changes: the newest six, the rest folded; each opens in the reader */
+function chgHTML(){ if(!UPD.length) return '';
+  const li=i=>{ const d=D[i]; return `<li><button class="chgi" data-open="${i}" title="Takes effect: ${esc(d.ue||'')}"><span class="chgd">${udDate(d.ud)}</span><span class="badge b-${d.a}">${AGCOL[d.a]}</span><span class="chgt">${esc(d.t)}</span></button></li>`; };
+  const top=UPD.slice(0,6), rest=UPD.slice(6);
+  return `<div class="lbl" style="margin:18px 0 8px">Recent guideline changes</div><ul class="chgl">${top.map(li).join('')}</ul>`+
+    (rest.length?`<details class="faqd"><summary>All ${UPD.length} changes since ${udDate(D[UPD[UPD.length-1]].ud)}</summary><ul class="chgl">${rest.map(li).join('')}</ul></details>`:'')+
+    '<p class="note">Fannie Mae announcements, Freddie Mac bulletins, FHA mortgagee letters and USDA, FHFA and USCIS notices, in short. The full rules are in the guide sections; always check the effective date on the official page.</p>'; }
+
+/* ============ guideline updates: how old the stored guides are, what the last refreshes changed, and a check for newer
+   changes with Claude and web search (the user's own key; tokens only when the button is pressed). A reminder shows once the
+   copy or the last check is more than six months old. ============ */
+const UPD_DAYS=182;
+function wsTool(model){ return /haiku/.test(model||'')?'web_search_20250305':'web_search_20260209'; }
+function builtDate(){ return Object.values(META).map(m=>m.built).filter(Boolean).sort().pop()||''; }
+function daysSince(iso){ const d=Date.parse(iso); return isNaN(d)?Infinity:Math.floor((Date.now()-d)/864e5); }
+function updDue(){ const last=(LS.get('gl-upd',null)||{}).at||''; return Math.min(daysSince(builtDate()),daysSince(last))>UPD_DAYS; }
+function updHTML(){ const b=builtDate(), age=daysSince(b), log=((window.GL&&GL.changes&&GL.changes.log)||[]), last=LS.get('gl-upd',null);
+  const kinds={new:'New',changed:'Changed',removed:'Removed'};
+  const items=log.flatMap(x=>(x.items||[]).map(it=>Object.assign({built:x.built},it))).slice(0,40);
+  let h='<div class="lbl" style="margin:18px 0 8px">Guideline updates</div><div class="updbox'+(updDue()?' due':'')+'" id="updbox">';
+  h+='<p>Stored copy built <b>'+esc(b||'unknown')+'</b>'+(isFinite(age)?' ('+age+' day'+(age===1?'':'s')+' ago)':'')+' &mdash; Fannie Mae Selling Guide, Freddie Mac Guide (selling chapters) and HUD Handbook 4000.1, each with its own effective dates.'+(updDue()?' <b>It is more than six months since the guides were refreshed or checked</b>: run <code>refresh.bat</code>, or check for changes below.':' Refresh it at least every six months (<code>refresh.bat</code>).')+'</p>';
+  if(items.length) h+='<details'+(daysSince(items[0].built)<45?' open':'')+'><summary>'+items.length+' section'+(items.length===1?'':'s')+' changed in recent refreshes</summary><ul class="updl">'+items.map(it=>'<li><span class="badge b-'+esc(it.a)+'">'+esc(AGCOL[it.a]||it.a)+'</span> '+esc(kinds[it.kind]||it.kind)+' '+esc(it.built)+': <a href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc((it.s?it.s+' ':'')+it.t)+'</a>'+(it.was?' <span class="meta">(was '+esc(it.was)+')</span>':'')+'</li>').join('')+'</ul></details>';
+  h+='<div class="act" style="margin-top:8px"><button class="btn pri" id="updBtn">Check for changes since '+esc(b||'the last refresh')+' (Claude + web search)</button><span class="tok">Uses your API key and a few thousand tokens; nothing runs until you press it.</span></div>';
+  if(last&&last.text) h+='<div class="updres"><div class="meta">Last checked '+esc(last.at)+' with '+esc(last.model||'')+'</div>'+md(last.text)+'</div>';
+  return h+'</div>'; }
+async function checkUpdates(){ if(!cfg.key){ $('#dlg').showModal(); return; }
+  const box=$('#updbox'); if(!box) return; const b=builtDate(), today=new Date().toISOString().slice(0,10);
+  box.insertAdjacentHTML('beforeend','<div class="updres" id="updrun"><div class="skel"></div><div class="skel" style="width:70%"></div></div>');
+  const prompt='Today is '+today+'. A loan officer keeps an offline copy of the agency mortgage guides, built on '+(b||'an unknown date')+'. Using web search of the official sites only (singlefamily.fanniemae.com and selling-guide.fanniemae.com announcements and lender letters, guide.freddiemac.com bulletins, hud.gov Handbook 4000.1 updates and mortgagee letters), list every change published after '+(b||'the build date')+' to the rules for income (employment, self-employment, rental, other income), assets and reserves, credit and liabilities, or DTI, for Fannie Mae, Freddie Mac and FHA. For each change give: agency, announcement / bulletin / mortgagee letter number, publication date, effective date, the guide sections changed, one sentence on what changed, and the link. Leave out changes that are not about these topics. If you find none for an agency, say so. End with one line: what to refresh.';
+  const body={model:cfg.model,max_tokens:1800,messages:[{role:'user',content:prompt}],tools:[{type:wsTool(cfg.model),name:'web_search',max_uses:6}]};
+  try{ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||r.status);
+    const txt=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n').trim();
+    LS.set('gl-upd',{at:today,model:cfg.model,text:txt||'(no answer)'});
+    if(j.usage){ tokUsed.in+=j.usage.input_tokens||0; tokUsed.out+=j.usage.output_tokens||0; LS.set('gl-tok',tokUsed); }
+    box.outerHTML=updHTML();
+  }catch(e){ const run=$('#updrun'); if(run) run.innerHTML='<div class="warn">The check failed: '+esc(e.message)+'</div>'; } }
+document.addEventListener('click',e=>{ if(e.target.closest('#updBtn')) checkUpdates(); });
+// compare: the best match from each agency side by side
+function compareHTML(r,tl){ const ags=['Fannie','Freddie','FHA','VA'].filter(a=>agSel.has(a)); let h='<div class="cmp">';
+  for(const a of ags){ const hit=r.res.find(([i])=>D[i].a===a); h+=`<div class="cmpc"><div class="lbl">${AGCOL[a]}</div>`;
+    if(!hit){ h+='<div class="empty" style="padding:18px 6px">No match in the stored copy'+(a==='VA'?' (only pointers are stored; use + Web)':'')+'.</div></div>'; continue; }
+    const ba=bestAnswer([hit],r.P,2); h+=cardHTML(hit[0],tl,ba?`<div class="sn">${ba.lines.map(l=>hl(l,tl)).join(' ')}</div>`:'')+'</div>'; }
+  return h+'</div>'; }
+const _render=render;
+render=function(q){ _render(q); const box=$('#results');
+  if(!q.trim()){ box.innerHTML=homeHTML(); return; }
+  box.querySelectorAll('.res').forEach(e=>e.tabIndex=0);
+  if(lastRun&&lastRun.faq) box.insertAdjacentHTML('afterbegin',`<p class="meta faqn">&#9733; Most asked question: <b>${esc(lastRun.faq)}</b> The sections that answer it are listed first.</p>`);
+  if(view==='compare'&&lastRun&&lastRun.res.length){ const tl=terms(lastRun.P); box.insertAdjacentHTML('afterbegin',compareHTML(lastRun,tl)+'<div class="lbl" style="margin:14px 0 8px">All results</div>'); }
+  const f=lastRun&&lastRun.P; if(f&&(f.phrases.length||f.not.length||f.only.size)) box.insertAdjacentHTML('afterbegin',`<p class="meta">Searching ${f.only.size?'only '+[...f.only].map(a=>AGCOL[a]).join(', '):'all selected guides'}${f.phrases.length?' for the exact words '+f.phrases.map(p=>'&ldquo;'+esc(p)+'&rdquo;').join(', '):''}${f.not.length?', leaving out '+f.not.map(esc).join(', '):''}.</p>`);
+};
+/* each question is read by the MiniLM model before its results are shown (about 10 ms, never more than 300 ms) */
+let pendQ=null; const _renderM=render;
+render=function(q){ pendQ=q; const k=qkey(q);
+  if(FE&&!QV.has(k)&&tok(q).length>=2&&!/^[a-z]?[0-9]/i.test(q.trim())){ let shown=false; const show=()=>{ if(!shown&&pendQ===q){ shown=true; _renderM(q); } }, fb=setTimeout(show,300);
+    embedQ(q).then((v)=>{ if(QV.size>400) QV.delete(QV.keys().next().value); QV.set(k,v); }).catch(()=>{}).finally(()=>{ clearTimeout(fb); if(shown){ if(pendQ===q&&QV.has(k)) _renderM(q); } else show(); }); return; }
+  _renderM(q); };
+// the reader: save, link, find in this section, related sections, keeps a list of what was read
+const _openDoc=openDoc;
+openDoc=function(i,tl){ _openDoc(i,tl); const d=D[i], k=docKey(d);
+  seen=[k].concat(seen.filter(x=>x!==k)).slice(0,30); LS.set('gl-seen',seen);
+  try{ history.replaceState(null,'',location.pathname+'?q='+encodeURIComponent($('#q').value||'')+'#doc='+encodeURIComponent(k)); }catch(e){}
+  const act=$('#reader .hd .act');
+  if(act){ act.insertAdjacentHTML('beforeend',`<button class="btn" id="rSave">${isSaved(i)?'&#9733; Saved':'&#9734; Save'}</button><button class="btn" id="rLink">Copy link</button>`);
+    $('#rSave').onclick=()=>{ toggleSave(i); $('#rSave').innerHTML=isSaved(i)?'&#9733; Saved':'&#9734; Save'; };
+    $('#rLink').onclick=()=>{ copy(location.href); $('#rLink').textContent='Link copied'; }; }
+  $('#reader .hd').insertAdjacentHTML('beforeend','<div class="find"><input id="rFind" type="search" placeholder="Find in this section" aria-label="Find in this section"><span id="rFindN" class="meta"></span></div>');
+  const body=$('#rbody'), base=body.innerHTML; let hits=[], at=-1;
+  const show=()=>{ hits.forEach((m,j)=>m.classList.toggle('on',j===at)); if(hits[at]) hits[at].scrollIntoView({block:'center'}); $('#rFindN').textContent=hits.length?(at+1)+' of '+hits.length:($('#rFind').value.trim()?'not in this section':''); };
+  $('#rFind').oninput=()=>{ const t=$('#rFind').value.trim(); if(!t){ body.innerHTML=base; hits=[]; at=-1; show(); return; }
+    body.innerHTML=esc(d.x||'').replace(new RegExp('('+esre(esc(t))+')','gi'),'<mark class="fm">$1</mark>'); hits=[...body.querySelectorAll('mark.fm')]; at=hits.length?0:-1; show(); };
+  $('#rFind').onkeydown=e=>{ if(e.key==='Enter'&&hits.length){ e.preventDefault(); at=(at+(e.shiftKey?-1:1)+hits.length)%hits.length; show(); } if(e.key==='Escape'){ $('#rFind').value=''; $('#rFind').oninput(); } };
+  const rel=run(d.t,agSel,{noprf:true}).res.filter(([j])=>j!==i).slice(0,5);
+  if(rel.length) body.insertAdjacentHTML('afterend','<div class="rel"><div class="lbl">Related sections</div>'+rel.map(([j])=>`<a href="#" data-rel="${j}"><span class="badge b-${D[j].a}">${AGCOL[D[j].a]}</span> ${esc((D[j].s?D[j].s+' ':'')+D[j].t)}</a>`).join('')+'</div>');
+  $$('#reader [data-rel]').forEach(a=>a.onclick=e=>{ e.preventDefault(); openDoc(+a.dataset.rel,curTerms()); });
+};
+// topics, view switch, saved, search tips
+$('#stats').insertAdjacentHTML('beforebegin',`<div class="row"><span class="lbl">Browse</span><span class="topics">${TOPICS.map(([t,q])=>`<button class="chip tp" data-q="${esc(q)}">${esc(t)}</button>`).join('')}</span></div>
+<div class="row"><span class="lbl">View</span><span class="seg" id="view"><button data-v="list">List</button><button data-v="compare" title="The best match from Fannie Mae, Freddie Mac, FHA and VA side by side">Compare agencies</button></span><button class="chip" id="bSaved">&#9733; Saved</button><span class="spacer"></span><button class="chip" id="bTips" aria-expanded="false">Search tips</button></div>
+<div class="tips meta" id="tips" hidden><b>"exact words"</b> in quotes &middot; <b>-word</b> leaves a word out &middot; <b>in:fha</b>, <b>in:fannie</b>, <b>in:freddie</b>, <b>in:va</b> searches one guide &middot; a section code such as <b>B3-3.1-01</b> opens it &middot; plain questions work too (&ldquo;can a gift pay closing costs&rdquo;) &middot; <kbd>/</kbd> search &middot; <kbd>&darr;</kbd><kbd>&uarr;</kbd> move through results &middot; <kbd>Enter</kbd> read &middot; <kbd>Esc</kbd> back to the box</div>`);
+const syncView=()=>$$('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+$$('#view button').forEach(b=>b.onclick=()=>{ view=b.dataset.v; LS.set('gl-view',view); syncView(); render($('#q').value); }); syncView();
+$$('.tp').forEach(b=>b.onclick=()=>{ $('#q').value=b.dataset.q; go(); });
+$('#bSaved').onclick=showSaved;
+$('#bTips').onclick=()=>{ const t=$('#tips'); t.hidden=!t.hidden; $('#bTips').setAttribute('aria-expanded',String(!t.hidden)); };
+// voice search where the browser has it
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){ $('#clr').insertAdjacentHTML('beforebegin','<button id="mic" title="Search by voice" aria-label="Search by voice">&#127908;</button>');
+  $('#mic').onclick=()=>{ try{ const rec=new SR(); rec.lang='en-US'; rec.interimResults=false; $('#mic').classList.add('on');
+    rec.onresult=e=>{ $('#q').value=e.results[0][0].transcript; go(); }; rec.onend=()=>$('#mic').classList.remove('on'); rec.start(); }catch(e){ $('#mic').classList.remove('on'); } }; }
+// keys: down arrow from the box into the results, up/down between them, Enter reads, Esc back to the box
+document.addEventListener('keydown',e=>{
+  const a=document.activeElement, inRes=a&&a.classList&&a.classList.contains('res');
+  if(a&&a.id==='q'&&e.key==='ArrowDown'&&$('#ac').style.display==='none'){ const f=$('#results .res'); if(f){ e.preventDefault(); f.focus(); } return; }
+  if(!inRes) return; const all=$$('#results .res'), k=all.indexOf(a);
+  if(e.key==='ArrowDown'||e.key==='j'){ e.preventDefault(); (all[k+1]||a).focus(); }
+  else if(e.key==='ArrowUp'||e.key==='k'){ e.preventDefault(); if(k>0) all[k-1].focus(); else $('#q').focus(); }
+  else if(e.key==='Enter'){ e.preventDefault(); openDoc(+a.dataset.i,curTerms()); }
+  else if(e.key==='Escape'){ $('#q').focus(); }
+});
+// a shared link (#doc=...) opens that section
+setTimeout(()=>{ const m=location.hash.match(/#doc=(.+)$/); if(m){ const i=byKey(decodeURIComponent(m[1])); if(i!=null) openDoc(i,curTerms()); } if(!$('#q').value.trim()) $('#results').innerHTML=homeHTML(); },60);
+
+window.GLsearch=q=>{ $('#q').value=q; go(); $('#q').focus(); };
+</script>
+<script src="assets/workflow-ui.js?v=57.54"></script>
+<script src="assets/mt-search.js?v=57.31"></script>
+</body>
+</html>

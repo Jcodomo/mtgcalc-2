@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document Review · Mortgage Suite</title><link rel="stylesheet" href="assets/desk/app.css"><link rel="stylesheet" href="assets/appearance.css"><link rel="stylesheet" href="assets/desk/suite.css"><script src="assets/appearance.js"></script><link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script>
+</head><body><div id="deskNav"><a href="index.html">Mortgage Suite</a><a href="bank-statements.html">Bank income</a><a aria-current="page" href="document-review.html">Review</a><a href="batch-organizer.html">Batch files</a><a href="mortgage-chat.html">Chat</a><a href="ai-settings.html">AI settings</a><a href="application-guide.html">Application</a><a href="contractor-bid.html">203(k) bid</a></div><div class="wrap"><div class="top"><h1>Document Review</h1><a href="index.html">Home</a><a href="ai-settings.html">AI Connections</a></div><div id="warn" class="card warn" style="display:none"></div>
+<div class="card"><div class="drop" id="dz">Drop a PDF or image here, or choose a file<input type="file" id="f" accept="application/pdf,image/*" hidden></div><div class="muted" id="fn" style="margin-top:8px"></div>
+<label style="margin-top:12px">Question (optional)</label><input id="q" placeholder="e.g. Any large deposits?"><div class="row" style="margin-top:12px"><button class="btn" id="go" disabled>Review</button><button class="btn ghost" id="cp">Copy</button></div></div>
+<div class="card">
+<h2>Conditions</h2><p class="muted">Kept in this tab. Export the list before closing. Use a file reference instead of personal identifiers.</p>
+<form id="addCondition" class="row"><input aria-label="Condition" placeholder="Condition or missing item" id="condition" required maxlength="300"><input aria-label="Due date" type="date" id="due"><button class="btn">Add</button></form>
+<p id="openCount" aria-live="polite"></p><ul id="conditionRows"></ul>
+<button id="saveList" class="btn ghost">Export list</button> <button id="clearList" class="btn ghost">Clear list</button>
+</div>
+<div class="card out"  id="out" style="display:none"></div>
+</div><script src="assets/desk/ai-core.js"></script><script src="assets/desk/common.js"></script><script>const w=needKey();if(w){$("warn").innerHTML=w;$("warn").style.display="block"}</script>
+<script>
+let file=null;dropzone($("dz"),$("f"),fs=>{file=fs[0];$("fn").textContent=file?file.name+" ("+Math.round(file.size/1024)+" KB)":"";$("go").disabled=!file});
+$("go").onclick=async()=>{const o=$("out");o.style.display="block";o.textContent="Reviewing…";$("go").disabled=true;try{const r=await AICore.run("doc-review",{text:$("q").value||"Review this document.",file,vars:{guidelines:localStorage.getItem(GL)||"(none provided)"}});o.textContent=r.text}catch(e){o.textContent=e.message}$("go").disabled=!file};
+$("cp").onclick=()=>navigator.clipboard.writeText($("out").textContent);
+</script><script src="assets/desk/conditions.js"></script></body></html>
